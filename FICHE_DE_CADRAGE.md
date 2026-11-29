@@ -11,7 +11,7 @@ Algorithmie comparative - M2 Dev Manager Full Stack - EFREI Bordeaux - 2026-2027
 | --- | --- |
 | Louis Scarfone | Brique 1, retrouver un joueur ; brique 2, les minuteries |
 | Alexandre Duro | Brique 3, la poursuite des monstres |
-| Maxime Caville | Brique 4, le butin |
+| Maxime Caville | Brique 4, les transferts entre villes |
 
 ## 2. Le sujet
 
@@ -24,7 +24,7 @@ Notre cahier des charges est dans `CAHIER_DES_CHARGES.md`, à la racine du dép�
 
 ## 3. Les données
 
-- D'où elles viennent : notre générateur, dans `bench/generer.ts`, écrit avec le prompt du sujet 1 (`PROMPT_GENERATEUR.md`) ; sa graine : 2026. Il produit les comptes et les recherches, les minuteries et leurs événements, la carte et les demandes de chemin, les coffres et leurs ouvertures.
+- D'où elles viennent : notre générateur, dans `bench/generer.ts`, écrit avec le prompt du sujet 1 (`PROMPT_GENERATEUR.md`) ; sa graine : 2026. Il produit les comptes et les recherches, les minuteries et leurs événements, la carte et les demandes de chemin, les coffres de banque et les demandes de transfert.
 - Données ouvertes : aucune, tout est généré, carte comprise.
 
 | Échelle | Ce qu'elle représente | Les volumes |
@@ -37,7 +37,7 @@ Chaque échelle rejoue 400 tours, soit 20 secondes de jeu au pic.
 
 ## 4. Les quatre briques
 
-Le budget du tour, fixé par le client : 20 ms pour les chemins, 5 ms pour les recherches, 5 ms pour les minuteries, 5 ms pour le butin, 15 ms pour le reste du jeu.
+Le budget du tour, fixé par le client : 20 ms pour les chemins, 5 ms pour les recherches, 5 ms pour les minuteries, 5 ms pour les transferts, 15 ms pour le reste du jeu.
 
 ### Brique 1 - Retrouver : retrouver un joueur par son pseudo
 
@@ -81,18 +81,18 @@ Le budget du tour, fixé par le client : 20 ms pour les chemins, 5 ms pour les r
 | L'instance de référence | une carte de 6 x 6 cases et 3 demandes : la ligne droite traverse un marais alors qu'un détour par la plaine coûte moins, un joueur sur une île est inatteignable, un monstre est déjà sur la case du joueur ; les coûts attendus calculés à la main. |
 | Le ou la responsable | Alexandre Duro |
 
-### Brique 4 - Optimiser sous contrainte : ramasser le butin d'un coffre
+### Brique 4 - Optimiser sous contrainte : préparer un transfert entre deux villes
 
 | | |
 | --- | --- |
-| Le besoin du client, en une phrase | Choisir les objets du coffre qui tiennent dans la place restante du sac et rapportent le plus de pièces d'or. |
-| Le critère d'acceptation | Pour 95 tours sur 100, les coffres du tour en moins de 5 ms ; au moins 95 % de la meilleure valeur pour 95 coffres sur 100, vérifié à la petite échelle. |
-| La taille du problème aux trois échelles | petite : 20 objets par coffre, 2 coffres par tour ; moyenne : 100 objets, 20 coffres par tour ; grande : 1 000 objets, 200 coffres par tour ; la place du sac va jusqu'à 500 hg |
+| Le besoin du client, en une phrase | Choisir, dans le coffre du joueur à la banque de la ville A, les objets à emporter sans dépasser ce que sa monture peut porter, pour que leur revente en ville B rapporte le plus de pièces d'or. |
+| Le critère d'acceptation | Pour 95 tours sur 100, les transferts du tour en moins de 5 ms ; au moins 95 % de la meilleure valeur pour 95 transferts sur 100, vérifié à la petite échelle. |
+| La taille du problème aux trois échelles | petite : coffres de 10 à 50 objets, un transfert tous les 2 tours ; moyenne : 50 à 200 objets, 5 transferts par tour ; grande : 200 à 1 000 objets, 50 transferts par tour. À toutes les échelles, l'inventaire porte de 500 à 15 500 hg selon la monture. |
 | Approche A | glouton par ratio, la valeur divisée par le poids |
-| Approche B | programmation dynamique, la place du sac comptée en hectogrammes |
-| Une troisième approche | backtracking avec une borne, pour avoir le meilleur choix exact |
-| La prédiction | Le glouton trie les objets, n log n, et sera le plus rapide ; mais un objet légendaire lourd qui ne rentre plus après les petits objets le piège : nous pensons qu'il passera sous les 95 % sur une partie des coffres. La programmation dynamique trouve toujours le meilleur choix ; sa table compte objets fois hectogrammes, au plus 1 000 x 500 cases par coffre à la grande échelle, 200 fois par tour : nous pensons qu'elle tient la moyenne échelle et casse à la grande. Le backtracking est exact et rapide quand la borne coupe, mais son pire cas est exponentiel : il nous servira de référence exacte. |
-| L'instance de référence | un coffre de 6 objets et un sac de 10 kg : une épée légendaire lourde qui piège le glouton, deux objets au même ratio, un objet plus lourd que le sac ; la valeur n'est jamais égale au poids ; le meilleur choix vérifié par force brute (64 combinaisons). |
+| Approche B | programmation dynamique, la capacité de l'inventaire comptée en hectogrammes |
+| Une troisième approche | backtracking avec une borne et un plafond de noeuds, pour avoir le meilleur choix exact |
+| La prédiction | Le glouton trie les objets, n log n, et sera le plus rapide à toutes les échelles ; mais un objet légendaire lourd qui ne rentre plus après les petits objets le piège : nous pensons qu'il passera sous les 95 % sur quelques transferts. La programmation dynamique trouve toujours le meilleur choix, mais sa table compte objets fois hectogrammes : son coût dépend de la monture plus que du coffre. Avec un bœuf de trait (15 500 hg) et 1 000 objets, c'est 15 millions de cases pour un seul transfert ; nous pensons qu'elle tient la petite échelle, qu'elle casse à la moyenne à cause des grosses montures, et qu'on peut l'alléger quand tout le coffre rentre dans l'inventaire. Le backtracking est exact et rapide quand la borne coupe, mais certains coffres le font exploser : il lui faut un plafond. |
+| L'instance de référence | un coffre de 6 objets et deux transferts : l'un avec un inventaire de 10 kg, où une épée légendaire lourde piège le glouton, l'autre avec une mule qui emporte tout le coffre ; deux objets au même ratio, un objet plus lourd que l'inventaire de 10 kg ; la valeur n'est jamais égale au poids ; le meilleur choix vérifié par force brute (64 combinaisons). |
 | Le ou la responsable | Maxime Caville |
 
 ## 5. Le premier sprint, jusqu'au 2 décembre
@@ -107,7 +107,7 @@ Le budget du tour, fixé par le client : 20 ms pour les chemins, 5 ms pour les r
 | L'instance de référence de la brique 3 et son test | 3 | Alexandre | les coûts attendus sont calculés à la main, vérifiés à deux |
 | Le générateur, échelle petite : la carte et les demandes de chemin | 3 | Alexandre | deux lancements donnent la même empreinte `shasum` |
 | L'instance de référence de la brique 4 et son test | 4 | Maxime | le meilleur choix est vérifié par force brute |
-| Le générateur, échelle petite : les coffres et leurs ouvertures | 4 | Maxime | deux lancements donnent la même empreinte `shasum` |
+| Le générateur, échelle petite : les coffres de banque et les demandes de transfert | 4 | Maxime | deux lancements donnent la même empreinte `shasum` |
 
 Les sprints suivants se planifient dans `BACKLOG.md`, au début de chaque séance.
 

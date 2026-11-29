@@ -14,7 +14,7 @@ Objectif : le dépôt prêt, les quatre instances de référence montrées en s�
 - [ ] L'instance de référence de la brique 3 et son test (3, Alexandre)
 - [ ] Le générateur, échelle petite : carte et demandes de chemin (3, Alexandre)
 - [ ] L'instance de référence de la brique 4 et son test (4, Maxime)
-- [ ] Le générateur, échelle petite : coffres et ouvertures (4, Maxime)
+- [ ] Le générateur, échelle petite : coffres de banque et demandes de transfert (4, Maxime)
 
 ## Sprint 2 - le POC de bout en bout, décembre et janvier
 

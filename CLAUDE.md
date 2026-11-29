@@ -13,7 +13,7 @@ Les références, dans cet ordre : `CAHIER_DES_CHARGES.md`, `FICHE_DE_CADRAGE.md
 | 1. Retrouver un joueur par son pseudo (`src/brique1-recherche/`) | Louis Scarfone | 5 ms | Levenshtein en force brute, index de trigrammes, pg_trgm (PGlite) |
 | 2. Déclencher les minuteries (`src/brique2-minuteries/`) | Louis Scarfone | 5 ms | tas binaire, file à seaux, tri complet |
 | 3. Poursuite des monstres sur la carte (`src/brique3-chemins/`) | Alexandre Duro | 20 ms | Dijkstra avec tas, A* (Manhattan) |
-| 4. Ramasser le butin d'un coffre (`src/brique4-butin/`) | Maxime Caville | 5 ms | glouton par ratio, programmation dynamique, backtracking |
+| 4. Préparer un transfert entre deux villes (`src/brique4-transfert/`) | Maxime Caville | 5 ms | glouton par ratio, programmation dynamique, backtracking |
 
 Le reste du tour (15 ms) est hors projet. La boucle des tours (`src/serveur/`) est commune aux trois. Les échelles (petite, moyenne, grande) et les critères d'acceptation sont dans le cahier des charges.
 
@@ -52,7 +52,7 @@ Ces commandes se créent au fil des tickets. Quand une commande change, on met l
 - Brique 1 : normaliser la casse ; le rappel se compte sur les saisies avec faute.
 - Brique 2 : à échéance égale, l'ordre d'armement départage ; reporter ou annuler puis réarmer ne doit jamais déclencher deux fois (une version par minuterie) ; une échéance au-delà de la roue passe par la réserve.
 - Brique 3 : le coût d'un pas est celui de la case d'arrivée, donc le réseau est orienté. Pas de remise à zéro d'un tableau de toute la carte à chaque recherche. Un joueur inatteignable se détecte, sinon il fait parcourir toute la région.
-- Brique 4 : les poids sont en hectogrammes entiers et la valeur n'est jamais égale au poids. Le backtracking a besoin d'un plafond de noeuds. La qualité se compare au résultat exact.
+- Brique 4 : les poids sont en hectogrammes entiers et la valeur n'est jamais égale au poids. La taille du coffre et la capacité de l'inventaire varient (de 500 à 15 500 hg selon la monture), donc la table de la programmation dynamique dépend de la monture. Le backtracking a besoin d'un plafond de noeuds. La qualité se compare au résultat exact.
 
 ## L'IA
 

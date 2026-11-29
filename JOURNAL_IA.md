@@ -30,7 +30,7 @@ Le 29 novembre 2026, M. Stoppini nous a autorisés à travailler avec l'IA sur t
 - Rejeté :
 - Une erreur de l'IA trouvée :
 
-## Brique 4 - le butin
+## Brique 4 - les transferts entre villes
 
 - Demandé :
 - Gardé :
