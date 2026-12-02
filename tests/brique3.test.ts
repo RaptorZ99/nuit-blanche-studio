@@ -428,6 +428,42 @@ describe("une carte mal formée (erreurs du contrat)", () => {
     }
     assert.throws(() => fabriquer({ largeur: 11, hauteur: 1, lignes: ["constructor"] }), erreur);
   });
+
+  test("des dimensions énormes que les lignes ne suivent pas lèvent l'erreur de la brique", () => {
+    // Les lignes disent 2 cases de large et 1 ou 2 de haut, les dimensions
+    // annoncent des milliards de cases. La brique doit voir le désaccord avant
+    // d'allouer ses tableaux de travail : sinon elle lève l'erreur native de
+    // JavaScript (« Invalid typed array length ») ou réserve des centaines de
+    // mégaoctets pour rien.
+    const erreur = { name: "RangeError", message: /^Brique 3 : / };
+    const avant = process.memoryUsage().arrayBuffers;
+    assert.throws(() => fabriquer({ largeur: 2 ** 52, hauteur: 2, lignes: ["P", "P"] }), erreur);
+    assert.throws(() => fabriquer({ largeur: 500_000_000, hauteur: 1, lignes: ["P"] }), erreur);
+    const reserve = process.memoryUsage().arrayBuffers - avant;
+    assert.ok(reserve < 64 * 1024 * 1024, `la brique a réservé ${reserve} octets avant de refuser`);
+  });
+
+  test("un tableau de lignes à trous lève l'erreur « carte mal formée »", () => {
+    // Un tableau de 2 cases dont la première n'a jamais été remplie : sa
+    // longueur est bonne, mais lignes[0] vaut undefined, pas une chaîne.
+    const lignes = new Array<string>(2);
+    lignes[1] = "P";
+    assert.throws(
+      () => fabriquer({ largeur: 1, hauteur: 2, lignes }),
+      new TypeError("Brique 3 : la carte est mal formée"),
+    );
+  });
+
+  test("la case -0 se lit comme la case 0 et le chemin rend 0, pas -0", () => {
+    // -0 est un entier pour JavaScript (Number.isInteger(-0) est vrai) : c'est
+    // la case 0. Mais assert.deepEqual et Object.is distinguent -0 de 0 : la
+    // brique doit rendre l'indice 0 lui-même, pas recopier le -0 reçu.
+    const carte = geler({ largeur: 1, hauteur: 1, lignes: ["P"] });
+    const chemin = creerChercheurDeChemin(carte).chercher(-0, 0);
+    assert.notEqual(chemin, null);
+    assert.ok(Object.is(chemin?.cases[0], 0), "la première case doit être 0, pas -0");
+    assert.deepEqual(chemin, { cout: 0, cases: [0] });
+  });
 });
 
 // =============================================================================
