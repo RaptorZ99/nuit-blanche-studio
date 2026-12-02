@@ -306,7 +306,8 @@ export function fabriquerEtapes(
       resume = resumerRejeux(rejeux.slice(ECHAUFFEMENT_REJEUX));
       afficher(
         `rejeu complet de ${NOMBRE_TOURS} tours : médiane ${mesure.medianeMs.toFixed(1)} ms, ` +
-          `95e centile ${mesure.centile95Ms.toFixed(1)} ms (${REPETITIONS_REJEUX} rejeux)`,
+          `95e centile ${mesure.centile95Ms.toFixed(1)} ms (${REPETITIONS_REJEUX} rejeux), ` +
+          `somme de contrôle ${mesure.controle}`,
       );
     },
   };
