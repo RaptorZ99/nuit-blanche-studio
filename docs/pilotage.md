@@ -32,20 +32,35 @@ Tenu par l'orchestrateur (Claude Fable 5.2, session de Louis Scarfone). Les agen
 
 ### Les issues
 
-| # | Sujet | Branche | Pilote (R) | A | Agents (effort) | Statut |
+| # | Sujet | Pilote (R) | A | Agents (effort) | Pull request | État en fin de séance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Socle, CI, règles | `chore/1-socle-typescript-ci` | Louis | Alexandre | auteur (medium), relecteur (high) | en relecture, PR #13 |
-| 2 | Contrat, fonctions vides, commande unique | `feat/2-contrat-briques-vides` | Louis | Alexandre | auteur (xhigh), relecteur (xhigh) | en cours |
-| 3 | Brique 1 | `feat/3-brique1-recherche` | Louis | Alexandre | tests, code, relecteur (high) | à faire |
-| 4 | Brique 2 | `feat/4-brique2-minuteries` | Louis | Alexandre | tests, code, relecteur (high) | à faire |
-| 5 | Brique 3 | `feat/5-brique3-chemins` | Alexandre | Maxime | tests, code, relecteur (high) | à faire |
-| 6 | Brique 4 | `feat/6-brique4-transfert` | Maxime | Louis | tests, code, relecteur (high) | à faire |
-| 7 | Générateur, briques 1 et 2 | `feat/7-generateur-comptes-minuteries` | Louis | Alexandre | tests, code, relecteur (high) | à faire |
-| 8 | Générateur, brique 3 | `feat/8-generateur-carte-chemins` | Alexandre | Maxime | tests, code, relecteur (high) | à faire |
-| 9 | Générateur, brique 4 | `feat/9-generateur-coffres-transferts` | Maxime | Louis | tests, code, relecteur (high) | à faire |
-| 10 | Harness | `feat/10-harness` | Alexandre | Maxime | tests, code, relecteur (high) | à faire |
-| 11 | Boucle des tours, commande unique | `feat/11-boucle-des-tours` | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | à faire |
-| 12 | Clôture de la séance | `docs/12-cloture-j7` | Louis | Maxime | auteur (medium), relecteur (high) | à faire |
+| 1 | Socle, CI, règles | Louis | Alexandre | auteur (medium), relecteur (high) | #13 | fusionnée, à expliquer |
+| 2 | Contrat, fonctions vides, commande unique | Louis | Alexandre | auteur (xhigh), relecteur (xhigh) | #17 | fusionnée, à expliquer |
+| 3 | Brique 1 | Louis | Alexandre | tests, code, relecteur (high) | #18 | fusionnée, à expliquer |
+| 4 | Brique 2 | Louis | Alexandre | tests, code, relecteur (high) | #14 | fusionnée, à expliquer |
+| 5 | Brique 3 | Alexandre | Maxime | tests, code, relecteur (high) | #19 | fusionnée, à expliquer |
+| 6 | Brique 4 | Maxime | Louis | tests, code, relecteur (high) | #15 | fusionnée, à expliquer |
+| 7 | Générateur, briques 1 et 2 | Louis | Alexandre | tests, code, relecteur (high) | #22 | fusionnée, à expliquer |
+| 8 | Générateur, brique 3 | Alexandre | Maxime | tests, code, relecteur (high) | #21 | fusionnée, à expliquer |
+| 9 | Générateur, brique 4 | Maxime | Louis | tests, code, relecteur (high) | #20 | fusionnée, à expliquer |
+| 10 | Harness | Alexandre | Maxime | tests, code, relecteur (high) | #16 | fusionnée, à expliquer |
+| 11 | Boucle des tours, commande unique | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | #23 | voir le fil de la séance |
+| 12 | Clôture de la séance | Louis | Maxime | auteur (medium), relecteur (high) | voir le fil | voir le fil de la séance |
+
+Issues de la revue finale (agent testeur, xhigh) :
+
+| # | Sujet | Décision |
+| --- | --- | --- |
+| 24 | Brique 1 : distance sans erreur au-delà de 32 caractères | corrigée aujourd'hui (PR #32) |
+| 25 | README : objets de 0,1 à 35 kg et enclume de 60 kg | corrigée aujourd'hui (dans la PR #23) |
+| 26 | Couverture : seuil global | reportée au sprint 2 |
+| 27 | Brique 4 : critère de 95 % et transferts faciles | reportée au sprint 4 (ADR) |
+| 28 | Brique 4 : valeur nulle, champs relus | reportée au sprint 4 |
+| 29 | Harness : CSV en UTC, précision, protocole | reportée au sprint 2 |
+| 30 | Générateur : graine, pseudos qui saturent | reportée au sprint 2 |
+| 31 | `main` sans relecture humaine, fiche §6 | décision de l'équipe |
+
+Chaque issue est passée par les mêmes étapes : issue, branche, test rouge commité d'abord, code, export des conversations, pull request, CI, relecture par un agent distinct, fusion par commit de fusion. Deux écarts au plan validé sont notés plus haut (un seul auteur pour le contrat ; branches parties de la branche du contrat avant sa fusion).
 
 ### Le fil de la séance
 
@@ -61,3 +76,30 @@ Tenu par l'orchestrateur (Claude Fable 5.2, session de Louis Scarfone). Les agen
 | 15h32 | `main` protégée : pull request obligatoire, contrôles `qualite`, `tests`, `securite` requis, administrateurs compris. |
 | 15h36 | Relecture de la PR #13 : changements demandés (la protection de `main` n'existait pas encore au moment de la relecture ; règle de fusion à accorder avec la fiche §6 ; garde-fou contournable ; fichiers non importés absents de la couverture). |
 | 15h40 | Corrections de l'agent auteur poussées (3 commits). La règle de fusion dit maintenant : fusionné ne veut pas dire fini, `BACKLOG.md` ne coche un ticket qu'après l'explication sans l'IA par son responsable. |
+| 15h39 | PR #13 fusionnée après un second verdict « approuvé » ; issue 1 fermée. La protection de `main` exige maintenant des branches à jour. |
+| 15h43 | Issue 2, phase 1 poussée : `src/contrat.ts`, l'aléa à graine, une fonction vide par pièce. |
+| 15h45 | Couverture : l'orchestrateur mesure trois façons de lancer les tests. `tsx` avec les cartes de source compte les commentaires comme non couverts ; `tsx` sans elles donne des chiffres faux ; Node seul donne les vraies lignes. Les tests passent donc par Node sans `tsx` (correctif `5f1a713`). |
+| 15h46 | Agents de tests lancés en parallèle : briques 1 à 4 et harness, chacun dans son worktree, sur une branche qui part du contrat. |
+| 15h51 | Les cinq instances de référence sont écrites et rouges pour la bonne raison. Agents de code lancés. |
+| 15h55 | Les cinq agents de code ont fini : briques 1 à 4 et harness, `npm run verifier` vert dans chaque worktree. PR #14 (brique 2), #15 (brique 4), #16 (harness), #17 (contrat), #18 (brique 1), #19 (brique 3) ouvertes. Issue 2, phase 2 poussée : entrée du générateur et commande unique. |
+| 15h56 | Relecteurs lancés sur les six PR. Agents de tests lancés pour le générateur (issues 7, 8, 9) et la boucle des tours (issue 11). |
+| 16h00 | Verdicts : brique 2 approuvée ; brique 4, changements demandés (produits en croix inexacts au-delà de 2^53, branches de validation non testées) ; harness, changements demandés (ordre des vérifications d'`ecrireCsv`). |
+| 16h05 | Verdicts : brique 1 approuvée (90 distances recalculées) ; brique 3, changements demandés (deux messages d'erreur contraires au contrat sur des cartes mal formées extrêmes). Le relecteur montre aussi qu'avec ce modèle de coût une case n'entre jamais deux fois dans le tas : le commentaire de l'agent de code était faux. |
+| 16h10 | Harness approuvé au second passage. Tests du générateur (issues 7, 8, 9) et de la boucle (issue 11) écrits et rouges ; agents de code lancés. |
+| 16h06 | Relecture du contrat (xhigh) : changements demandés, tous de texte. Six contradictions à lever, écrites comme les briques le font déjà. Décisions de l'orchestrateur : plafonds `POIDS_MAX_OBJET` et `VALEUR_MAX_OBJET` à un million (tous les produits et toutes les sommes restent des entiers exacts), retrait de `noUncheckedIndexedAccess` (une quarantaine de conversions et des gardes mortes dans les boucles chaudes), formule de la somme de contrôle écrite dans le contrat. |
+| 16h07 | Générateur des briques 3 et 4 codé : PR #21 et #20 ouvertes, relecteurs lancés. Conversations des issues 3, 4 et 10 exportées. |
+| 16h10 | Boucle des tours, phase 1 : l'agent de code signale un défaut de la formule de somme de contrôle donnée par l'orchestrateur (un 0 en tête ne changeait rien). Formule corrigée : `(imul(somme + 1, 31) + x) >>> 0`, écrite dans le contrat avec cinq exemples. |
+| 16h14 | Contrat approuvé au second passage : PR #17 fusionnée, issue 2 fermée. |
+| 16h16 | Première série de fusions refusée par GitHub : le script de l'orchestrateur avait lu l'état des PR avant la fin du recalcul, les branches n'étaient pas à jour. La protection de `main` a bloqué. Script corrigé. |
+| 16h17 | PR #16 (harness) fusionnée après vérification de `npm run bench` sur la branche à jour. |
+| 16h19 | PR #14 (brique 2) et #18 (brique 1) fusionnées. Verdicts : générateur des briques 1 et 2 approuvé ; générateur de la brique 3 approuvé ; brique 4 approuvée au second passage (plafonds du contrat vérifiés contre un glouton exact en `BigInt` sur 3 000 coffres). |
+| 16h19 | Boucle des tours, phase 2 lancée : bilan des rejeux, commande unique de bout en bout, README, job de CI et empreintes de référence. |
+| 16h23 | Toutes les pull requests approuvées sont fusionnées : briques 1 à 4, générateur complet, harness. Issues 1 à 10 fermées. |
+| 16h24 | `main` vérifié par l'orchestrateur : 346 tests verts, couverture 98,74 % des lignes ; `npm run generer -- 2026 petite` écrit les 8 fichiers en 0,35 s ; deux générations donnent les mêmes empreintes. |
+| 16h25 | Revue finale lancée (agent testeur, xhigh) sur un clone neuf de `main`. Fin de la phase 2 de la boucle des tours relancée, le générateur étant maintenant complet. |
+| 16h27 | Boucle des tours : `npm run tout -- petite` tourne de bout en bout depuis un clone neuf en 18 secondes ; empreintes et sommes de contrôle identiques d'un lancement à l'autre. PR #23 ouverte. |
+| 16h32 | Revue finale rendue : aucun faux résultat ni plantage sur une entrée valide ; critères de justesse du cahier des charges tenus à la petite échelle. Neuf constats, huit issues (#24 à #31) ; le neuvième, « le BACKLOG ne dit pas ce qui reste », est l'issue 12. |
+| 16h37 | Issue 24 (distance de Levenshtein sur des mots longs) : test rouge puis correctif, PR #32 ouverte. |
+| 16h38 | PR #23 approuvée par le relecteur (xhigh), qui a relancé la commande depuis un clone neuf et cassé 28 fichiers de données. Quatre retouches demandées avant fusion : le tableau ne dit plus « tient » pour la somme des quatre briques, les identifiants en double sont refusés au chargement, le README, la CI. |
+| 16h39 | PR #32 (issue 24) approuvée puis fusionnée : la distance de Levenshtein est juste pour toutes les longueurs. |
+| 16h43 | PR #23 : les quatre retouches du relecteur sont poussées (425 tests verts). Contrôle des retouches demandé au même relecteur avant fusion. |
