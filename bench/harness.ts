@@ -16,7 +16,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import {
-  type CelluleCsv,
   type EcrireCsv,
   type Mesurer,
   NOMBRE_TOURS,
@@ -147,13 +146,21 @@ function verifierEntier(nom: string, valeur: unknown, minimum: number): void {
  * @param nom le nom de la mesure, pour le message d'erreur
  * @param somme la somme rendue par cet appel
  * @param attendue la somme du premier appel (undefined au premier appel)
+ * Pourquoi refuser NaN à part : NaN !== NaN, donc la comparaison dirait à tort
+ * « ne rend pas la même somme » ; et avec une seule répétition il n'y aurait
+ * rien à comparer, NaN passerait en silence.
+ *
  * @returns la somme de contrôle à garder
- * Erreurs : pas un nombre, TypeError ; somme différente, Error du contrat.
+ * Erreurs : pas un nombre, TypeError ; NaN, RangeError ; somme différente,
+ * Error du contrat.
  * Complexité : O(1).
  */
 function consommer(nom: string, somme: unknown, attendue: number | undefined): number {
   if (typeof somme !== "number") {
     throw new TypeError(`Harness : ${nom} doit rendre un nombre, reçu ${typeof somme}`);
+  }
+  if (Number.isNaN(somme)) {
+    throw new RangeError(`Harness : ${nom} rend NaN, ce n'est pas une somme de contrôle`);
   }
   if (attendue !== undefined && somme !== attendue) {
     throw new Error(`Harness : ${nom} ne rend pas la même somme de contrôle`);
@@ -168,6 +175,11 @@ function consommer(nom: string, somme: unknown, attendue: number | undefined): n
  * Pourquoi un échauffement : les premiers appels passent par l'interpréteur,
  * puis le moteur compile le code chaud. Mesurer dès le premier appel, c'est
  * mesurer la compilation, pas l'algorithme.
+ * Pourquoi performance.now() et pas Date.now() : Date.now() donne l'heure
+ * murale, à la milliseconde près, et elle peut reculer ou sauter quand le
+ * système recale son horloge. performance.now() est monotone (elle ne recule
+ * jamais) et précise sous la milliseconde : indispensable quand un appel dure
+ * quelques microsecondes et qu'un tour n'a que 50 ms.
  * Pourquoi le ramasse-miettes avant chaque répétition (contrat : « avant
  * chacun ») : il passe quand il veut ; le forcer avant le chronomètre évite
  * qu'une répétition paie le ménage laissé par la précédente. Sans --expose-gc,
@@ -238,14 +250,14 @@ export const mesurer: Mesurer = (nom, fonction, options) => {
  * de ligne une ligne. Pourquoi trois décimales fixes : toutes les durées ont
  * la même largeur, et 0,1 + 0,2 ne s'écrit pas 0.30000000000000004.
  *
- * @param cellule un texte ou un nombre
+ * @param cellule un texte ou un nombre (unknown : un trou de tableau se lit undefined)
  * @param ou la position, pour le message d'erreur (« ligne 2, colonne 1 »)
  * @returns le texte de la cellule
  * Erreurs : ni texte ni nombre, TypeError ; « ; », retour à la ligne ou nombre
  * qui n'est pas fini, RangeError.
  * Complexité : O(longueur de la cellule).
  */
-function ecrireCellule(cellule: CelluleCsv, ou: string): string {
+function ecrireCellule(cellule: unknown, ou: string): string {
   if (typeof cellule === "number") {
     if (!Number.isFinite(cellule)) {
       throw new RangeError(`Harness : ${ou}, le nombre ${cellule} n'est pas fini`);
@@ -290,25 +302,28 @@ export const ecrireCsv: EcrireCsv = (dossier, nomFichier, entete, lignes) => {
   if (!NOM_FICHIER_PERMIS.test(nomFichier) || nomFichier.includes("..")) {
     throw new RangeError(`Harness : nom de fichier refusé (« ${nomFichier} »)`);
   }
+  // Ordre du contrat : tout l'en-tête est vérifié avant de regarder les lignes.
   if (!Array.isArray(entete)) {
     throw new TypeError("Harness : l'en-tête doit être un tableau");
-  }
-  if (!Array.isArray(lignes)) {
-    throw new TypeError("Harness : les lignes doivent être un tableau");
   }
   if (entete.length === 0) {
     throw new RangeError("Harness : l'en-tête est vide");
   }
-
   const colonnes: string[] = [];
-  for (const [j, colonne] of entete.entries()) {
+  for (let j = 0; j < entete.length; j++) {
+    const colonne = entete[j];
     if (typeof colonne !== "string") {
       throw new TypeError(`Harness : en-tête, colonne ${j + 1}, le nom doit être un texte`);
     }
     colonnes.push(ecrireCellule(colonne, `en-tête, colonne ${j + 1}`));
   }
+  if (!Array.isArray(lignes)) {
+    throw new TypeError("Harness : les lignes doivent être un tableau");
+  }
+
   const texte: string[] = [colonnes.join(";")];
-  for (const [i, ligne] of lignes.entries()) {
+  for (let i = 0; i < lignes.length; i++) {
+    const ligne = lignes[i];
     if (!Array.isArray(ligne)) {
       throw new TypeError(`Harness : la ligne ${i + 1} doit être un tableau`);
     }
@@ -317,11 +332,14 @@ export const ecrireCsv: EcrireCsv = (dossier, nomFichier, entete, lignes) => {
         `Harness : la ligne ${i + 1} a ${ligne.length} cellules, l'en-tête en a ${entete.length}`,
       );
     }
-    texte.push(
-      ligne
-        .map((cellule, j) => ecrireCellule(cellule, `ligne ${i + 1}, colonne ${j + 1}`))
-        .join(";"),
-    );
+    // Une boucle par indice, pas map : map saute les trous d'un tableau
+    // ([1, <trou>, 3]), qui s'écriraient « 1;;3 ». Ici un trou se lit undefined,
+    // et ecrireCellule le refuse.
+    const cellules: string[] = [];
+    for (let j = 0; j < ligne.length; j++) {
+      cellules.push(ecrireCellule(ligne[j], `ligne ${i + 1}, colonne ${j + 1}`));
+    }
+    texte.push(cellules.join(";"));
   }
 
   mkdirSync(dossier, { recursive: true });
