@@ -11,7 +11,7 @@ npm install
 npm run tout -- petite
 ```
 
-Elle génère les données de l'échelle avec la graine 2026, lance les tests des instances de référence, mesure les quatre briques puis le tour complet, et écrit les CSV dans `bench/resultats/`. La petite échelle tourne en moins de dix minutes. Pour les autres : `npm run tout -- moyenne` et `npm run tout -- grande`.
+Elle génère les données de l'échelle avec la graine 2026, lance les tests des instances de référence, mesure les quatre briques puis le tour complet, et écrit les CSV dans `bench/resultats/`. La petite échelle tourne en moins de dix minutes. Les deux autres échelles, `moyenne` et `grande`, sont prévues au sprint 2 : pour l'instant, la commande les refuse.
 
 **Ce qui marche ce soir (2 décembre 2026).** La petite échelle, avec l'approche A de chaque brique (Levenshtein en force brute, tas binaire, Dijkstra avec tas, glouton par ratio), de la génération aux CSV : la commande génère `data/petite/`, lance `npm test`, rejoue les 400 tours une fois pour chauffer puis cinq fois en les chronométrant, et affiche pour chaque brique et pour les quatre ensemble (budget 35 ms) la médiane, le 95e centile, le maximum, le nombre de tours au-dessus du budget et le verdict. Elle doit être lancée par `npm run tout` (Node avec `--expose-gc`), sinon elle refuse de mesurer. Un fichier de données absent ou mal formé l'arrête avec un message qui nomme le fichier.
 
