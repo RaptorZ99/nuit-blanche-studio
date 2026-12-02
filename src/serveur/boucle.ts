@@ -44,18 +44,22 @@ const NOMS_ETAPES = [
  * approches exactes d'une même brique (Dijkstra et A*, par exemple), doivent
  * donner la même somme ; si elles diffèrent, l'une des deux se trompe.
  *
- * La formule : on part de 0 et, pour chaque valeur x lue dans l'ordre,
- * somme = (somme x 31 + x), ramenée à un entier de 0 à 2^32 - 1.
+ * La formule (celle du contrat, BilanTour.controles) : on part de 0 et, pour
+ * chaque valeur x lue dans l'ordre, somme = ((somme + 1) x 31 + x), ramenée à
+ * un entier de 0 à 2^32 - 1.
  * - Multiplier par 31 avant d'ajouter rend la somme sensible à l'ordre :
- *   [11, 13] donne 11 x 31 + 13 = 354, [13, 11] donne 13 x 31 + 11 = 414.
+ *   [11, 13] donne (0 + 1) x 31 + 11 = 42, puis 43 x 31 + 13 = 1 346 ;
+ *   [13, 11] donne 44, puis 45 x 31 + 11 = 1 406.
+ * - Le « + 1 » fait que chaque valeur lue change la somme, même 0 : sans lui,
+ *   0 x 31 + 0 = 0, si bien que [0, 5] et [5] se confondraient et qu'un seul
+ *   résultat nul (un chemin de coût 0) ressemblerait à un tour sans travail.
+ *   Avec lui : [] donne 0, [0] donne 31, [5] donne 36, [0, 5] donne 997.
  * - Math.imul fait la multiplication sur 32 bits, et « >>> 0 » ramène le
  *   résultat entre 0 et 2^32 - 1 : la somme reste un entier exact, même après
  *   des milliers de valeurs (un simple somme * 31 finirait par perdre des
  *   chiffres au-delà de 2^53).
- * - Une valeur négative (le -1 d'un joueur inatteignable) se ramène aussi dans
- *   l'intervalle : -1 devient 4 294 967 295, qui n'est pas 0.
- * Limite connue : un 0 placé en tête ne change pas la somme ([0, 5] et [5]
- * donnent toutes deux 5), car 0 x 31 + 0 = 0.
+ * - Une valeur négative (le -1 d'un joueur inatteignable) donne une autre
+ *   somme que 0 : [-1] donne 31 - 1 = 30, [0] donne 31.
  *
  * @param somme la somme jusqu'ici, entier de 0 à 2^32 - 1
  * @param valeur la valeur lue, entier (négatif permis)
@@ -63,7 +67,7 @@ const NOMS_ETAPES = [
  * Complexité : O(1).
  */
 export function ajouterAuControle(somme: number, valeur: number): number {
-  return (Math.imul(somme, 31) + valeur) >>> 0;
+  return (Math.imul(somme + 1, 31) + valeur) >>> 0;
 }
 
 /**
@@ -176,7 +180,7 @@ function envelopper(erreur: unknown, tour: number, etape: number): Error {
  *
  * @param donnees les données d'une échelle, triées par tour (jamais modifiées)
  * @param briques les quatre briques à rejouer
- * @param options le nombre de tours et l'horloge
+ * @param options le nombre de tours et l'horloge (facultative : performance.now)
  * @returns un bilan par tour, du tour 0 au tour options.tours - 1
  * @throws TypeError ou RangeError si les options sont mal formées ;
  * RangeError si une demande de transfert désigne un coffre inconnu ;
@@ -217,7 +221,7 @@ export const rejouerTours: RejouerTours = (donnees, briques, options) => {
       const debutRecherches = horloge();
       while (iRecherche < recherches.length) {
         const recherche = recherches[iRecherche];
-        if (recherche === undefined || recherche.tour > tour) break;
+        if (recherche.tour > tour) break;
         for (const proposition of chercheurDePseudo.chercher(recherche.saisie)) {
           controleRecherches = ajouterAuControle(controleRecherches, proposition.id);
         }
@@ -232,7 +236,7 @@ export const rejouerTours: RejouerTours = (donnees, briques, options) => {
       const debutMinuteries = horloge();
       while (iEvenement < evenementsMinuterie.length) {
         const evenement = evenementsMinuterie[iEvenement];
-        if (evenement === undefined || evenement.tour > tour) break;
+        if (evenement.tour > tour) break;
         // L'échéance vaut null seulement pour annuler (contrat, vérifié au
         // chargement) ; si on nous passe quand même null, la brique le refuse.
         if (evenement.action === "armer") {
@@ -255,7 +259,7 @@ export const rejouerTours: RejouerTours = (donnees, briques, options) => {
       const debutChemins = horloge();
       while (iChemin < demandesChemin.length) {
         const demande = demandesChemin[iChemin];
-        if (demande === undefined || demande.tour > tour) break;
+        if (demande.tour > tour) break;
         const chemin = chercheurDeChemin.chercher(demande.caseMonstre, demande.caseJoueur);
         controleChemins = ajouterAuControle(controleChemins, chemin === null ? -1 : chemin.cout);
         iChemin++;
@@ -269,7 +273,8 @@ export const rejouerTours: RejouerTours = (donnees, briques, options) => {
       while (iTransfert < demandesTransfert.length) {
         const demande = demandesTransfert[iTransfert];
         const coffre = coffres[iTransfert];
-        if (demande === undefined || coffre === undefined || demande.tour > tour) break;
+        // Une case vide n'arrive qu'au-delà des tours rejoués (coffresDesDemandes).
+        if (demande.tour > tour || coffre === undefined) break;
         const choix = briques.choisirObjets(coffre, demande.villeArrivee, demande.capacite);
         controleTransferts = ajouterAuControle(controleTransferts, choix.valeurTotale);
         iTransfert++;
