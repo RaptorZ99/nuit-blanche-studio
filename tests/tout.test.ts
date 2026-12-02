@@ -171,6 +171,13 @@ describe("fabriquerEtapes", () => {
       ["génération", "tests", "mesures", "CSV"],
     );
   });
+
+  test("l'étape des CSV refuse de tourner sans mesure", () => {
+    const journal: string[] = [];
+    const csv = fabriquerEtapes("petite", fauxOutils(journal), () => {})[3];
+    assert.throws(() => csv?.lancer(), /aucune mesure à écrire/);
+    assert.deepEqual(journal, []);
+  });
 });
 
 describe("principal, la commande npm run tout", () => {
