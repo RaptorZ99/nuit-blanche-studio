@@ -677,6 +677,13 @@ export interface Alea {
   choisir<T>(liste: readonly T[]): T;
   /** Une copie mélangée de la liste ; la liste reçue n'est pas modifiée. */
   melanger<T>(liste: readonly T[]): T[];
+  /**
+   * Une valeur tirée selon son poids : choisirPondere(RARETES, [60, 28, 10, 2])
+   * rend « commun » 60 fois sur 100. Un poids par valeur, nombre fini d'au moins
+   * 0 ; la somme doit être positive (elle n'a pas besoin de faire 100). Longueurs
+   * différentes, poids négatif ou somme nulle : RangeError. Consomme un tirage.
+   */
+  choisirPondere<T>(valeurs: readonly T[], poids: readonly number[]): T;
 }
 
 // --- Les modules du générateur (bench/generateur/brique1.ts à brique4.ts) ----
