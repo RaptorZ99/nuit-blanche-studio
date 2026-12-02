@@ -32,6 +32,17 @@ describe("la reproductibilité", () => {
     );
   });
 
+  test("les premiers tirages sont figés, sur toute machine", () => {
+    // Valeurs relevées sur la première version de l'aléa. Si ce test casse,
+    // l'aléa a changé : toutes les données générées changent avec lui, et les
+    // mesures déjà faites ne se comparent plus. C'est une décision d'équipe.
+    const alea = creerAlea(2026, "brique1");
+    assert.deepEqual(
+      [alea.entier(0, 999_999), alea.entier(0, 999_999), alea.entier(0, 999_999)],
+      [270596, 663114, 944118],
+    );
+  });
+
   test("la graine 0 et la plus grande graine sont acceptées", () => {
     assert.equal(tirerReels(creerAlea(0, "brique1"), 5).length, 5);
     assert.equal(tirerReels(creerAlea(4_294_967_295, "brique1"), 5).length, 5);

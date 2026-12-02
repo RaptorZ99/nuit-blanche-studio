@@ -34,6 +34,7 @@ Ces commandes se créent au fil des tickets. Quand une commande change, on met l
 - `npm test` passe avant de dire que c'est fini.
 - On explique en français simple ce qui a été fait (ce que fait chaque fonction, sa complexité, ses cas limites), et on propose la ligne du `JOURNAL_IA.md`.
 - Chacun reste dans le dossier de sa brique. Un changement dans un fichier commun (`package.json`, harness, générateur, `src/serveur/`) se signale.
+- La règle du cours : « ne modifie que le dossier de ta brique ». Chaque fichier partagé a un propriétaire, listé dans `CONTRIBUTING.md` (« Propriétaires des fichiers partagés ») ; on ne le modifie que par un ticket dédié.
 - On ne commite pas sans qu'on le demande. Les messages sont courts, en français, et ne mentionnent jamais la session de l'IA.
 
 ## Les règles du code
