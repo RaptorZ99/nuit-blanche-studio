@@ -25,6 +25,8 @@ import {
   type ChoixTransfert,
   type Coffre,
   type Objet,
+  POIDS_MAX_OBJET,
+  VALEUR_MAX_OBJET,
 } from "../src/contrat.ts";
 
 // =============================================================================
@@ -537,5 +539,200 @@ describe("la propriété, sur de petits coffres tirés à graine fixe", () => {
         `essai ${essai} : ${choix.valeurTotale} or > meilleur ${meilleur.valeurTotale} or`,
       );
     }
+  });
+});
+
+// =============================================================================
+// Les plafonds du contrat, la forme des objets et l'ordre des vérifications
+// =============================================================================
+
+/**
+ * Vérifie qu'une erreur est celle du contrat pour un objet fautif : du bon type
+ * (TypeError ou RangeError) et dont le message commence par
+ * « Brique 4 : l'objet d'indice <i> ».
+ *
+ * @param type le type d'erreur attendu
+ * @param indice l'indice de l'objet fautif
+ * @returns une fonction de validation pour assert.throws
+ */
+function erreurObjet(
+  type: typeof TypeError | typeof RangeError,
+  indice: number,
+): (erreur: unknown) => boolean {
+  return (erreur) =>
+    erreur instanceof type &&
+    erreur.constructor === type &&
+    erreur.message.startsWith(`Brique 4 : l'objet d'indice ${indice}`);
+}
+
+describe("les plafonds de poids et de valeur", () => {
+  // Pourquoi ces plafonds existent : un nombre JavaScript ne représente
+  // exactement les entiers que jusqu'à 2^53 - 1 (Number.MAX_SAFE_INTEGER,
+  // environ 9 × 10^15). Le glouton compare deux ratios par un produit en croix
+  // (valeur de a × poids de b) : avec des valeurs proches de 2^53, ce produit
+  // dépasse 2^53, il est arrondi, et deux ratios différents peuvent sembler
+  // égaux (ou s'inverser) sans aucune erreur. Avec un poids d'au plus
+  // POIDS_MAX_OBJET (10^6) et une valeur d'au plus VALEUR_MAX_OBJET (10^6),
+  // tout produit en croix vaut au plus 10^12 : il reste exact.
+
+  test("un objet au plafond exact est accepté", () => {
+    // L'objet 0 pèse POIDS_MAX_OBJET (10^6 hg) : il ne rentre pas dans 15 500 hg.
+    // L'objet 1 vaut VALEUR_MAX_OBJET (10^6 or) pour 3 hg : il est pris.
+    const coffre = coffreDe([objet(POIDS_MAX_OBJET, 7), objet(3, VALEUR_MAX_OBJET)]);
+    assert.deepEqual(choisirObjets(coffre, ARRIVEE, CAPACITE_MAX), {
+      indices: [1],
+      poidsTotal: 3,
+      valeurTotale: VALEUR_MAX_OBJET,
+    });
+  });
+
+  test("un poids d'une unité au-dessus du plafond : RangeError", () => {
+    const coffre = coffreDe([objet(5, 9), objet(POIDS_MAX_OBJET + 1, 7)]);
+    assert.throws(() => choisirObjets(coffre, ARRIVEE, CAPACITE_10_KG), erreurObjet(RangeError, 1));
+  });
+
+  test("une valeur d'une unité au-dessus du plafond : RangeError", () => {
+    const coffre = coffreDe([objet(5, 9), objet(3, VALEUR_MAX_OBJET + 1)]);
+    assert.throws(() => choisirObjets(coffre, ARRIVEE, CAPACITE_10_KG), erreurObjet(RangeError, 1));
+  });
+
+  test("une valeur au-dessus du plafond est refusée même avec une capacité nulle", () => {
+    // Tout est vérifié avant le calcul : une capacité nulle ne dispense pas du point 7.
+    assert.throws(
+      () => choisirObjets(coffreDe([objet(5, VALEUR_MAX_OBJET + 1)]), ARRIVEE, 0),
+      erreurObjet(RangeError, 0),
+    );
+  });
+
+  test("seule la valeur de la ville d'arrivée est bornée : les autres villes ne sont pas lues", () => {
+    const precieux: Objet = {
+      nom: "objet de test",
+      poids: 4,
+      rarete: "commun",
+      valeurs: { [DEPART]: VALEUR_MAX_OBJET + 1, [ARRIVEE]: 9 },
+    };
+    assert.deepEqual(choisirObjets(coffreDe([precieux]), ARRIVEE, CAPACITE_10_KG), {
+      indices: [0],
+      poidsTotal: 4,
+      valeurTotale: 9,
+    });
+  });
+
+  test("le cas du relecteur : des valeurs proches de 2^53 sont refusées, pas arrondies", () => {
+    // Deux objets, capacité 7 hg :
+    //   objet 0 : 7 hg, 9 007 199 254 740 988 or (à 3 près de 2^53 - 1)
+    //   objet 1 : 5 hg, 6 433 713 753 386 421 or
+    // Produits en croix : 9 007 199 254 740 988 × 5 et 6 433 713 753 386 421 × 7
+    // dépassent tous deux 2^53 : ils sont arrondis, et le glouton peut ranger
+    // les objets dans le mauvais ordre et rendre en silence un choix faussé.
+    // Avec les plafonds, l'entrée est refusée : la valeur de l'objet 0 dépasse
+    // VALEUR_MAX_OBJET, c'est la première faute trouvée (point 7 du contrat).
+    const coffre = coffreDe([objet(7, 9007199254740988), objet(5, 6433713753386421)]);
+    assert.throws(() => choisirObjets(coffre, ARRIVEE, 7), erreurObjet(RangeError, 0));
+  });
+
+  test("près des plafonds, les produits en croix restent exacts et l'ordre est juste", () => {
+    // Deux objets aux ratios presque égaux, capacité 15 500 hg (un seul rentre) :
+    //
+    //   indice  poids (hg)  valeur (or)  ratio
+    //     0       15 499     1 000 000   1 000 000 / 15 499 = 64,52029163171...
+    //     1       11 384       734 499     734 499 / 11 384 = 64,52029163738...
+    //
+    // Produits en croix (exacts, sous 10^12 donc sous 2^53) :
+    //   valeur 0 × poids 1 = 1 000 000 × 11 384 = 11 384 000 000
+    //   valeur 1 × poids 0 =   734 499 × 15 499 = 734 499 × 15 000 + 734 499 × 499
+    //                                           = 11 017 485 000 + 366 515 001
+    //                                           = 11 384 000 001
+    // L'objet 1 a le meilleur ratio, d'une seule unité sur le produit en croix.
+    // Ordre du glouton : 1 puis 0. Il prend l'objet 1 (11 384 hg, il reste
+    // 4 116 hg), puis l'objet 0 (15 499 hg) ne rentre plus.
+    // Un ordre faux (plus grande valeur d'abord, ou plus petit indice) prendrait
+    // l'objet 0 : indices [0], 15 499 hg, 1 000 000 or.
+    const coffre = coffreDe([objet(15_499, 1_000_000), objet(11_384, 734_499)]);
+    assert.deepEqual(choisirObjets(coffre, ARRIVEE, CAPACITE_MAX), {
+      indices: [1],
+      poidsTotal: 11_384,
+      valeurTotale: 734_499,
+    });
+  });
+});
+
+describe("les objets mal formés", () => {
+  test("un objet null ou qui est un nombre : TypeError qui nomme son indice", () => {
+    for (const fautif of [null, 42, "épée", undefined]) {
+      const coffre = { id: 1, joueur: 1, ville: DEPART, objets: [objet(5, 9), fautif] };
+      assert.throws(
+        () => appelerSansTypes(coffre, ARRIVEE, CAPACITE_10_KG),
+        erreurObjet(TypeError, 1),
+      );
+    }
+  });
+
+  test("un tableau d'objets à trou : la case vide est un objet mal formé", () => {
+    const objets: Objet[] = [objet(5, 9), objet(6, 11), objet(7, 13)];
+    delete objets[1]; // un trou à l'indice 1 : objets[1] vaut undefined
+    assert.throws(
+      () => choisirObjets(coffreDe(objets), ARRIVEE, CAPACITE_10_KG),
+      erreurObjet(TypeError, 1),
+    );
+  });
+
+  test("des valeurs absentes, null ou qui ne sont pas un objet : TypeError", () => {
+    const fautifs: unknown[] = [
+      { nom: "x", poids: 4, rarete: "commun" }, // pas de champ valeurs
+      { nom: "x", poids: 4, rarete: "commun", valeurs: null },
+      { nom: "x", poids: 4, rarete: "commun", valeurs: 12 },
+      { nom: "x", poids: 4, rarete: "commun", valeurs: "Port-Salant" },
+    ];
+    for (const fautif of fautifs) {
+      const coffre = { id: 1, joueur: 1, ville: DEPART, objets: [objet(5, 9), fautif] };
+      assert.throws(
+        () => appelerSansTypes(coffre, ARRIVEE, CAPACITE_10_KG),
+        erreurObjet(TypeError, 1),
+      );
+    }
+  });
+});
+
+describe("l'ordre des sept vérifications du contrat", () => {
+  /** Un objet sans valeur à Port-Salant : la ville d'arrivée lui est inconnue. */
+  const sansArrivee: Objet = {
+    nom: "objet de test",
+    poids: 4,
+    rarete: "commun",
+    valeurs: { [DEPART]: 9 },
+  };
+  const villeInconnue = {
+    name: "RangeError",
+    message: `Brique 4 : ville inconnue « ${ARRIVEE} »`,
+  };
+
+  test("la forme d'un objet (point 5) passe avant la ville inconnue (point 6)", () => {
+    // L'objet 0 ne connaît pas Port-Salant, l'objet 1 est null : la forme d'abord.
+    const coffre = { id: 1, joueur: 1, ville: DEPART, objets: [sansArrivee, null] };
+    assert.throws(
+      () => appelerSansTypes(coffre, ARRIVEE, CAPACITE_10_KG),
+      erreurObjet(TypeError, 1),
+    );
+  });
+
+  test("la ville inconnue, même sur le dernier objet, passe avant un poids faux sur le premier", () => {
+    // L'objet 0 a un poids nul (point 7), le dernier ne connaît pas Port-Salant (point 6).
+    const coffre = coffreDe([objet(0, 10), objet(5, 9), sansArrivee]);
+    assert.throws(() => choisirObjets(coffre, ARRIVEE, CAPACITE_10_KG), villeInconnue);
+  });
+
+  test("tout est vérifié avant le calcul, même avec une capacité nulle", () => {
+    // Une capacité nulle rend d'habitude un choix vide, mais les fautes du coffre
+    // se signalent d'abord.
+    assert.throws(() => choisirObjets(coffreDe([sansArrivee]), ARRIVEE, 0), villeInconnue);
+    assert.throws(
+      () => choisirObjets(coffreDe([objet(5, 9), objet(0, 10)]), ARRIVEE, 0),
+      erreurObjet(RangeError, 1),
+    );
+    assert.throws(
+      () => appelerSansTypes(coffreDe([objet(5, 9), null as unknown as Objet]), ARRIVEE, 0),
+      erreurObjet(TypeError, 1),
+    );
   });
 });
