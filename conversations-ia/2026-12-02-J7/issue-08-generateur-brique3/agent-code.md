@@ -97,7 +97,7 @@ f029449 feat(generateur): choix pondéré et entrée du générateur
 5f1a713 fix(socle): tests lancés par Node sans tsx, pour une couverture juste
 title:	Générateur, petite échelle : carte et demandes de chemin
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 3
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -143,8 +143,8 @@ Les données de la brique 3 à la petite échelle : la carte et les demandes de 
 | C (consulté) | agent relecteur Opus 5.5, effort high |
 | I (informé) | Louis Scarfone |
 
-Cadrage : `CAHIER_DES_CHARGES.md` (« Les mots d'abord », « Les volumes », « Les données »), `README.md` (« Les données »), `JOURNAL_IA.md` 
-[… 11877 caractères coupés à l'export]
+Cadrage : `CAHIER_DES_CHARGES.md` (« Les mots d'abord », « Les volumes », « Les données »), `README.md` (« Les données »), `JOURNAL_IA.
+[… 11881 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

@@ -178,7 +178,7 @@ Résultat :
 <tmp-session>/scratchpad/sondes/sonde4-butin.ts
 <tmp-session>/scratchpad/sondes/alea.ts
 <tmp-session>/scratchpad/sondes/sonde2-minu
-[… 2718 caractères coupés à l'export]
+[… 2580 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -552,41 +552,41 @@ Résultat :
 
 ```
 == rareté
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == coefficient
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == infranchissable
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == légendaire
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == bœuf
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == syllabe
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == xX_
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == mulberry
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == prototype
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/43d3f993-3270-45eb-8049-367a5926631f.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == sondes/
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == îles
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 == île
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0.jsonl
--Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>.jsonl
+-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl
 ```
 
 Résultat :
@@ -650,7 +650,7 @@ Le README du dépôt résume les paramètres des prototypes. Je cherche dans la 
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; grep -o -E '.{0,200}% infranchissable.{0,300}' "$F" | sort -u | head -20
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; grep -o -E '.{0,200}% infranchissable.{0,300}' "$F" | sort -u | head -20
 ```
 
 Résultat :
@@ -664,7 +664,7 @@ ugrep: error: error at position 95
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; grep -o -E '.{0,250}(îles?|[Vv]illes? (de|du|d.Estuaire|:)|noms? des villes|mulberry).{0,250}' "$F" | sort -u | head -30
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; grep -o -E '.{0,250}(îles?|[Vv]illes? (de|du|d.Estuaire|:)|noms? des villes|mulberry).{0,250}' "$F" | sort -u | head -30
 ```
 
 Résultat :
@@ -678,7 +678,7 @@ ugrep: error: error at position 173
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}% infranchissable.{0,300}' "$F" | sort -u | head -20
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}% infranchissable.{0,300}' "$F" | sort -u | head -20
 ```
 
 Résultat :
@@ -690,7 +690,7 @@ grep: maximum repetition exceeds 255
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(mulberry|Mulberry).{0,200}' "$F" | sort -u | head -10; echo ====; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(nombre de villes|[0-9]+ villes|villes :|Villes :).{0,250}' "$F" | sort -u | head -20
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(mulberry|Mulberry).{0,200}' "$F" | sort -u | head -10; echo ====; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(nombre de villes|[0-9]+ villes|villes :|Villes :).{0,250}' "$F" | sort -u | head -20
 ```
 
 Résultat :
@@ -708,7 +708,7 @@ Command did not complete within its 120s timeout and was moved to the background
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; LC_ALL=C /usr/bin/grep -o -E '(dijkstra|a\*) [0-9]+x[0-9]+ \([0-9]+ cases, [0-9]+ % infranchissable\)[^"]{0,200}' "$F" | sort -u | head -20
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; LC_ALL=C /usr/bin/grep -o -E '(dijkstra|a\*) [0-9]+x[0-9]+ \([0-9]+ cases, [0-9]+ % infranchissable\)[^"]{0,200}' "$F" | sort -u | head -20
 ```
 
 Résultat :
@@ -725,7 +725,7 @@ dijkstra 512x512 (262144 cases, 33 % infranchissable): atteignables med 0.099 ms
 ### Outil : Bash
 
 ```bash
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \xc3\xa0 4) %.{0,200}' "$F" | sort -u | head -8
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \xc3\xa0 4) %.{0,200}' "$F" | sort -u | head -8
 ```
 
 Résultat :
@@ -757,7 +757,7 @@ Résultat :
 Résultat :
 
 ```
-{"message":"Successfully stopped task: bg6jy673m (F=\"~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl\"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \\xc3\\xa0 4) %.{0,200}' \"$F\" | sort -u | head -8)","task_id":"bg6jy673m","task_type":"local_bash","command":"F=\"~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl\"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \\xc3\\xa0 4) %.{0,200}' \"$F\" | sort -u | head -8"}
+{"message":"Successfully stopped task: bg6jy673m (F=\"~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl\"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \\xc3\\xa0 4) %.{0,200}' \"$F\" | sort -u | head -8)","task_id":"bg6jy673m","task_type":"local_bash","command":"F=\"~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl\"; LC_ALL=C /usr/bin/grep -o -E '.{0,200}(1 a 4|1 à 4|1 \\xc3\\xa0 4) %.{0,200}' \"$F\" | sort -u | head -8"}
 ```
 
 ### Outil : Bash
@@ -765,7 +765,7 @@ Résultat :
 ```bash
 python3 -I -c '
 import re,sys
-F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl"
+F="~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl"
 s=open(F,encoding="utf-8",errors="replace").read()
 for k in ["villes","Ville ","îles","remise à zéro quotidienne","quotidienne","sonde3","sonde4b","coefficient de rareté","rang","nombre de coffres","coffres par","un coffre par"]:
     seen=set(); out=[]
@@ -787,14 +787,14 @@ Résultat :
   >  sac atteint au moins 95 % de la meilleure valeur possible pour 95 coffres sur 100, vérifié à la petite échelle. |\",  \"| 4. Préparer un transfert entre deux villes | Choisir, dans le coffre du joueur à la banque de la ville A, les objets à emporter dans son inventaire sans dépasser ce que sa monture peut porter, pour que leur revente en ville B rapporte le plus de pièces d'or. Cri
   > type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_01PKcZNAZCMVpDyBHkoUFEDb","type":"tool_result","content":"26:- Le monde compte plusieurs villes. Chaque ville a une banque où chaque joueur a son coffre, dans lequel il range ses objets. La taille du coffre, c'est-à-di 28:- Un transfert, c'est un joueur qui prend des objets dans son coffre de la ville A pour alle
   >  Un transfert, c'est un joueur qui prend des objets dans son coffre de la ville A pour aller les revendre en ville B. 40:| 4. Préparer un transfert entre deux villes | Choisir, dans le coffre du joueur à la banque de la ville A, les objets à emporter dans son inventaire sans dé 46:| Échelle | Ce qu'elle représente | Joueurs connectés | Comptes | Recherches de pseudo par tour | Minu
-  > _error":false}]},"uuid":"d8999414-4e61-4a66-bab7-4db59b8621b4","timestamp":"2026-11-29T17:56:09.814Z","toolUseResult":{"stdout":"26:- Le monde compte plusieurs villes. Chaque ville a une banque où chaque joueur a son coffre, dans lequel il range ses objets. La taille du coffre, c'est-à-di 28:- Un transfert, c'est un joueur qui prend des objets dans son coffre de la ville A pour alle
+  > _error":false}]},"uuid":"<identifiant>","timestamp":"2026-11-29T17:56:09.814Z","toolUseResult":{"stdout":"26:- Le monde compte plusieurs villes. Chaque ville a une banque où chaque joueur a son coffre, dans lequel il range ses objets. La taille du coffre, c'est-à-di 28:- Un transfert, c'est un joueur qui prend des objets dans son coffre de la ville A pour alle
   > coding=\"utf-8\").write(s)  maj(\"FICHE_DE_CADRAGE.md\", [ (\"| Maxime Caville | Brique 4, le butin |\", \"| Maxime Caville | Brique 4, les transferts entre villes |\"), (\"la carte et les demandes de chemin, les coffres et leurs ouvertures.\", \"la carte et les demandes de chemin, les coffres de banque et les demandes de transfert.\"), (\"5 ms pour les minuteries, 5 ms pour le 
 ===== Ville  0
 ===== îles 1
   > 00 est reportée et une sur 5 000 est annulée. - La carte : environ un tiers de cases infranchissables (eau et montagne), des marais au bord de l'eau, quelques îles. Le joueur poursuivi est à moins de 30 cases de son monstre. - Les coffres : des poids de 0,1 à 35 kg ; 60 % d'objets communs, 28 % rares, 10 % épiques, 2 % légendaires ; la valeur vaut le poids multiplié par un coeffi
 ===== remise à zéro quotidienne 11
-  > ne. - Une minuterie est un compte à rebours du monde : la recharge d'un sort, l'effet d'une potion, la réapparition d'un monstre, un coffre qui se remplit, la remise à zéro quotidienne. Son échéanc
-[… 13267 caractères coupés à l'export]
+  > ne. - Une minuterie est un compte à rebours du monde : la recharge d'un sort, l'effet d'une potion, la réapparition d'un monstre, un coffre qui se remplit, la remise à zéro quotidienne. Son échéance est le tour où elle s
+[… 13221 caractères coupés à l'export]
 ```
 
 ### Réponse de l'agent (14:24:48 UTC)
@@ -864,7 +864,7 @@ J'ai retrouvé les prototypes. Ils sont hors du dépôt, dans le scratchpad de l
 
 Fichiers : `alea.ts`, `sonde1-pseudos.ts`, `sonde2-minuteries.ts`, `sonde3-carte.ts`, `sonde4-butin.ts`, `sonde4b-butin-rarete.ts`, `sonde5-pgtrgm.ts`, `sonde6-transfert.ts`. Ce dossier est dans `/tmp` : un redémarrage peut l'effacer, il vaut mieux le copier rapidement.
 
-Le README du dépôt (`.../nuit-blanche-studio/README.md`, lignes 38 à 41) résume ces paramètres en clair. La transcription correspondante est `~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/e76273df-11a0-469f-ab6d-47358c6526e5.jsonl`.
+Le README du dépôt (`.../nuit-blanche-studio/README.md`, lignes 38 à 41) résume ces paramètres en clair. La transcription correspondante est `~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative/<identifiant>.jsonl`.
 
 ## Générateur pseudo-aléatoire (`alea.ts`)
 C'est mulberry32 (constante `0x6d2b79f5`), sous le nom `graine` :

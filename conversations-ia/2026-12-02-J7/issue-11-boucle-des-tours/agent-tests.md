@@ -119,7 +119,7 @@ generer.test.ts
 tout.test.ts
 title:	Boucle des tours et commande unique de bout en bout (petite échelle)
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -151,8 +151,8 @@ La version de bout en bout : la boucle rejoue les 400 tours de la petite échell
 - `README.md` : la section de la commande unique dit ce qui marche ce soir (petite échelle, approche A) et ce qui ne marche pas encore.
 - La CI lance la commande unique sur une machine neuve et vérifie que deux générations donnent les mêmes empreintes. Les temps mesurés en CI ne sont pas des mesures : ils ne servent à aucune décision.
 - Plus aucune fonction vide : l'aide qui les fabriquait disparaît si elle ne sert plus.
-- Tests d'abord : la boucle sur d
-[… 1562 caractères coupés à l'export]
+- Tests d'abord : la boucle s
+[… 1566 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -165,7 +165,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (38.3KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b0s0sf5xt.txt
+Output too large (38.3KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b0s0sf5xt.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).
@@ -206,7 +206,7 @@ Preview (first 2KB):
 
 ### Outil : Read
 
-Fichier : `~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b0s0sf5xt.txt`
+Fichier : `~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b0s0sf5xt.txt`
 
 Résultat :
 

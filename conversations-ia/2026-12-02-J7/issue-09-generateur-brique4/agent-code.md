@@ -96,7 +96,7 @@ f029449 feat(generateur): choix pondéré et entrée du générateur
 5f1a713 fix(socle): tests lancés par Node sans tsx, pour une couverture juste
 title:	Générateur, petite échelle : coffres et demandes de transfert
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -140,8 +140,8 @@ Les données de la brique 4 à la petite échelle : les coffres de banque et les
 | --- | --- |
 | R (réalise) | agents Opus 5.5 (tests high, code high), pilotés par Maxime Caville |
 | A (approuve) | Louis Scarfone |
-| C (consulté) | agent 
-[… 25078 caractères coupés à l'export]
+| C (consulté) | ag
+[… 25082 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

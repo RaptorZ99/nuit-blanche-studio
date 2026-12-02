@@ -86,7 +86,7 @@ Résultat :
 ```
 title:	feat(generateur): coffres et demandes de transfert
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	
 assignees:	
 reviewers:	
@@ -129,7 +129,7 @@ Closes #9
 
 title:	Générateur, petite échelle : coffres et demandes de transfert
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -153,8 +153,8 @@ Les données de la brique 4 à la petite échelle : les coffres de banque et les
 
 ## Critères d'acceptation
 
-- `bench/generateur/brique4.ts` : 200 demandes de transfert (une tous les 2 tours sur 400 tours : numéro du tour, joueur, coffre de départ, ville d'arrivée, monture, capacité en hectogrammes) et les coffres qu'elles désignent (identifiant, joue
-[… 3241 caractères coupés à l'export]
+- `bench/generateur/brique4.ts` : 200 demandes de transfert (une tous les 2 tours sur 400 tours : numéro du tour, joueur, coffre de départ, ville d'arrivée, monture, capacité en hectogrammes) et les coffres qu'elles désignent (identifia
+[… 3249 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

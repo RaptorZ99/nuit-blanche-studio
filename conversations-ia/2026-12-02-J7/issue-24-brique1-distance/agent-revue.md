@@ -92,10 +92,10 @@ commit af5cdcc97f2145c5fc1114048665c0d4f5739f4b
  src/brique1-recherche/levenshtein.ts | 260 +++++++++++++++++++++++++++++++++++
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -131,8 +131,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : l
 
 | Rôle | Qui |
 | --- | --- |
-| R (réalise) | agents Opus 5.5 (tests 
-[… 941 caractères coupés à l'export]
+| R (réalise) | agents Opus 5.5
+[… 949 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

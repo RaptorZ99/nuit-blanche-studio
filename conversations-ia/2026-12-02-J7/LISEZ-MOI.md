@@ -25,6 +25,6 @@ Toute la séance a été menée depuis une seule session Claude Code, celle de L
 
 Pour lire une conversation : chaque fichier commence par un en-tête (agent, effort, issue, agent parent, date), puis la consigne reçue, puis le déroulé (réflexion, outils, résultats, réponse). Un agent relancé après une relecture garde le même fichier : ses échanges successifs s'y suivent.
 
-Les exports sont faits par l'orchestrateur à partir de la transcription de chaque agent. Les adresses et les jetons sont masqués, les chemins absolus raccourcis, et les résultats d'outil de plus de 3 000 caractères coupés. Un test du dépôt (`tests/depot.test.ts`) vérifie que chaque export porte son en-tête.
+Les exports sont faits par l'orchestrateur à partir de la transcription de chaque agent. Les adresses, les jetons, les noms des autres comptes et des autres projets de la machine et les identifiants de session sont masqués, les chemins absolus raccourcis, et les résultats d'outil de plus de 3 000 caractères coupés. Un test du dépôt (`tests/depot.test.ts`) vérifie que chaque export porte son en-tête.
 
 Le résumé de la séance est dans `JOURNAL_IA.md`, à la racine ; le fil des décisions dans `docs/pilotage.md`.

@@ -127,7 +127,7 @@ generer.test.ts
 tout.test.ts
 title:	Générateur, petite échelle : carte et demandes de chemin
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 3
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -169,15 +169,15 @@ Les données de la brique 3 à la petite échelle : la carte et les demandes de 
 | Rôle | Qui |
 | --- | --- |
 | R (réalise) | agents Opus 5.5 (tests high, code high), pilotés par Alexandre Duro |
-| A (approuve) | Maxi
-[… 11991 caractères coupés à l'export]
+| A (approuve) | 
+[… 11995 caractères coupés à l'export]
 ```
 
 Résultat :
 
 ```
 <persisted-output>
-Output too large (36.1KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b1c30s7w9.txt
+Output too large (36.1KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b1c30s7w9.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).

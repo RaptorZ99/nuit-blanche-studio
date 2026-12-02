@@ -103,7 +103,7 @@ brique3.test.ts
 depot.test.ts
 title:	Brique 3 : instance de référence, puis Dijkstra avec tas
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 3
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -140,8 +140,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : D
 
 `src/brique3-chemins/` et `tests/brique3.test.ts`, rien d'autre.
 
-## RAC
-[… 1012 caractères coupés à l'export]
+##
+[… 1016 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -154,7 +154,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (37.4KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/bb57bsszq.txt
+Output too large (37.4KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/bb57bsszq.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).

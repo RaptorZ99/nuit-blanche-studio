@@ -91,10 +91,10 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
 26594fa feat(contrat): contrat des briques, aléa à graine, fonctions vides
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -139,8 +139,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 1, `CLAUDE.md` (pièges de la brique 
 
 ## Définition de fini (DoD)
 
-- [ ] critères d
-[… 1594 caractères coupés à l'export]
+- [ ] cr
+[… 1602 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -291,7 +291,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (30.5KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b9zmrdctx.txt
+Output too large (30.5KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b9zmrdctx.txt
 
 Preview (first 2KB):
 // --- Brique 1 : retrouver un joueur par son pseudo (issue #3) ----------------

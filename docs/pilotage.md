@@ -44,8 +44,8 @@ Tenu par l'orchestrateur (Claude Fable 5.2, session de Louis Scarfone). Les agen
 | 8 | Générateur, brique 3 | Alexandre | Maxime | tests, code, relecteur (high) | #21 | fusionnée, à expliquer |
 | 9 | Générateur, brique 4 | Maxime | Louis | tests, code, relecteur (high) | #20 | fusionnée, à expliquer |
 | 10 | Harness | Alexandre | Maxime | tests, code, relecteur (high) | #16 | fusionnée, à expliquer |
-| 11 | Boucle des tours, commande unique | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | #23 | voir le fil de la séance |
-| 12 | Clôture de la séance | Louis | Maxime | auteur (medium), relecteur (high) | voir le fil | voir le fil de la séance |
+| 11 | Boucle des tours, commande unique | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | #23 | fusionnée, à expliquer |
+| 12 | Clôture de la séance | Louis | Maxime | auteur (medium), relecteur (high) | #33 | fusionnée en dernier, à expliquer |
 
 Issues de la revue finale (agent testeur, xhigh) :
 
@@ -74,8 +74,8 @@ Chaque issue est passée par les mêmes étapes : issue, branche, test rouge com
 | 15h29 | PR #13 ouverte (issue 1) ; relecteur lancé ; agent du contrat lancé sur une branche qui part du socle. |
 | 15h31 | CI de la PR #13 verte : `qualite`, `tests`, `securite`. |
 | 15h32 | `main` protégée : pull request obligatoire, contrôles `qualite`, `tests`, `securite` requis, administrateurs compris. |
-| 15h36 | Relecture de la PR #13 : changements demandés (la protection de `main` n'existait pas encore au moment de la relecture ; règle de fusion à accorder avec la fiche §6 ; garde-fou contournable ; fichiers non importés absents de la couverture). |
-| 15h40 | Corrections de l'agent auteur poussées (3 commits). La règle de fusion dit maintenant : fusionné ne veut pas dire fini, `BACKLOG.md` ne coche un ticket qu'après l'explication sans l'IA par son responsable. |
+| 15h33 | Relecture de la PR #13 : changements demandés (la protection de `main` n'existait pas encore au moment de la relecture ; règle de fusion à accorder avec la fiche §6 ; garde-fou contournable ; fichiers non importés absents de la couverture). |
+| 15h36 | Corrections de l'agent auteur poussées (3 commits). La règle de fusion dit maintenant : fusionné ne veut pas dire fini, `BACKLOG.md` ne coche un ticket qu'après l'explication sans l'IA par son responsable. |
 | 15h39 | PR #13 fusionnée après un second verdict « approuvé » ; issue 1 fermée. La protection de `main` exige maintenant des branches à jour. |
 | 15h43 | Issue 2, phase 1 poussée : `src/contrat.ts`, l'aléa à graine, une fonction vide par pièce. |
 | 15h45 | Couverture : l'orchestrateur mesure trois façons de lancer les tests. `tsx` avec les cartes de source compte les commentaires comme non couverts ; `tsx` sans elles donne des chiffres faux ; Node seul donne les vraies lignes. Les tests passent donc par Node sans `tsx` (correctif `5f1a713`). |
@@ -84,11 +84,11 @@ Chaque issue est passée par les mêmes étapes : issue, branche, test rouge com
 | 15h55 | Les cinq agents de code ont fini : briques 1 à 4 et harness, `npm run verifier` vert dans chaque worktree. PR #14 (brique 2), #15 (brique 4), #16 (harness), #17 (contrat), #18 (brique 1), #19 (brique 3) ouvertes. Issue 2, phase 2 poussée : entrée du générateur et commande unique. |
 | 15h56 | Relecteurs lancés sur les six PR. Agents de tests lancés pour le générateur (issues 7, 8, 9) et la boucle des tours (issue 11). |
 | 16h00 | Verdicts : brique 2 approuvée ; brique 4, changements demandés (produits en croix inexacts au-delà de 2^53, branches de validation non testées) ; harness, changements demandés (ordre des vérifications d'`ecrireCsv`). |
-| 16h05 | Verdicts : brique 1 approuvée (90 distances recalculées) ; brique 3, changements demandés (deux messages d'erreur contraires au contrat sur des cartes mal formées extrêmes). Le relecteur montre aussi qu'avec ce modèle de coût une case n'entre jamais deux fois dans le tas : le commentaire de l'agent de code était faux. |
-| 16h10 | Harness approuvé au second passage. Tests du générateur (issues 7, 8, 9) et de la boucle (issue 11) écrits et rouges ; agents de code lancés. |
+| 16h01 | Verdicts : brique 1 approuvée (90 distances recalculées) ; brique 3, changements demandés (deux messages d'erreur contraires au contrat sur des cartes mal formées extrêmes). Le relecteur montre aussi qu'avec ce modèle de coût une case n'entre jamais deux fois dans le tas : le commentaire de l'agent de code était faux. |
+| 16h03 | Harness approuvé au second passage. Tests du générateur (issues 7, 8, 9) et de la boucle (issue 11) écrits et rouges ; agents de code lancés. |
 | 16h06 | Relecture du contrat (xhigh) : changements demandés, tous de texte. Six contradictions à lever, écrites comme les briques le font déjà. Décisions de l'orchestrateur : plafonds `POIDS_MAX_OBJET` et `VALEUR_MAX_OBJET` à un million (tous les produits et toutes les sommes restent des entiers exacts), retrait de `noUncheckedIndexedAccess` (une quarantaine de conversions et des gardes mortes dans les boucles chaudes), formule de la somme de contrôle écrite dans le contrat. |
 | 16h07 | Générateur des briques 3 et 4 codé : PR #21 et #20 ouvertes, relecteurs lancés. Conversations des issues 3, 4 et 10 exportées. |
-| 16h10 | Boucle des tours, phase 1 : l'agent de code signale un défaut de la formule de somme de contrôle donnée par l'orchestrateur (un 0 en tête ne changeait rien). Formule corrigée : `(imul(somme + 1, 31) + x) >>> 0`, écrite dans le contrat avec cinq exemples. |
+| 16h09 | Boucle des tours, phase 1 : l'agent de code signale un défaut de la formule de somme de contrôle donnée par l'orchestrateur (un 0 en tête ne changeait rien). Formule corrigée : `(imul(somme + 1, 31) + x) >>> 0`, écrite dans le contrat avec cinq exemples. |
 | 16h14 | Contrat approuvé au second passage : PR #17 fusionnée, issue 2 fermée. |
 | 16h16 | Première série de fusions refusée par GitHub : le script de l'orchestrateur avait lu l'état des PR avant la fin du recalcul, les branches n'étaient pas à jour. La protection de `main` a bloqué. Script corrigé. |
 | 16h17 | PR #16 (harness) fusionnée après vérification de `npm run bench` sur la branche à jour. |
@@ -102,4 +102,12 @@ Chaque issue est passée par les mêmes étapes : issue, branche, test rouge com
 | 16h37 | Issue 24 (distance de Levenshtein sur des mots longs) : test rouge puis correctif, PR #32 ouverte. |
 | 16h38 | PR #23 approuvée par le relecteur (xhigh), qui a relancé la commande depuis un clone neuf et cassé 28 fichiers de données. Quatre retouches demandées avant fusion : le tableau ne dit plus « tient » pour la somme des quatre briques, les identifiants en double sont refusés au chargement, le README, la CI. |
 | 16h39 | PR #32 (issue 24) approuvée puis fusionnée : la distance de Levenshtein est juste pour toutes les longueurs. |
-| 16h43 | PR #23 : les quatre retouches du relecteur sont poussées (425 tests verts). Contrôle des retouches demandé au même relecteur avant fusion. |
+| 16h40 | PR #23 : les quatre retouches du relecteur sont poussées (425 tests verts). Contrôle des retouches demandé au même relecteur avant fusion. |
+| 16h41 | Incident : le premier export de la session de l'orchestrateur, poussé sur la branche de clôture (jamais sur `main`), contenait des fragments d'un autre compte de la machine, repris de ses propres commandes de contrôle. Masquage renforcé, fichier régénéré, commit réécrit sur la branche. Signalé à Louis. |
+| 16h42 | PR #33 (clôture) ouverte, relecteur lancé. |
+| 16h44 | PR #23 fusionnée après le contrôle des retouches par le relecteur : issues 11 et 25 fermées. Le job `commande-unique` rejoint les contrôles requis de `main`. |
+| 16h45 | `main` vérifié par l'orchestrateur : `npm run tout -- petite` va de la génération aux CSV en 18 secondes, code de sortie 0, somme de contrôle 1872566200736 (la même que sous Linux en CI), huit empreintes conformes. Trois briques sur quatre tiennent leur budget ; la recherche par force brute ne tient pas (95e centile vers 32 ms pour 5 ms), comme la fiche le prédisait. Machine chargée : ce n'est pas une mesure. |
+| 16h49 | Relecture de la PR #33 : changements demandés. L'export de l'orchestrateur citait encore, dans ses propres commandes de contrôle, des noms d'autres projets de la machine ; une ligne du backlog demandait un point déjà fait ; les exports de l'issue 12 manquaient. Masquage renforcé (autres comptes, autres projets, identifiants de session, nom d'utilisateur), commit de la branche réécrit, tous les exports de la séance régénérés avec ce masquage. |
+| 16h53 | Corrections poussées. La PR #33 fusionne en dernier, après le contrôle des retouches par le relecteur : son heure de fusion se lit sur GitHub. |
+
+Les heures sont celles de l'horloge de la machine au moment où l'orchestrateur a noté l'événement, à une ou deux minutes près ; les heures de fusion sont celles de GitHub.

@@ -92,7 +92,7 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
 26594fa feat(contrat): contrat des briques, aléa à graine, fonctions vides
 title:	Brique 4 : instance de référence, puis glouton par ratio
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -134,8 +134,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : l
 | --- | --- |
 | R (réalise) | agents Opus 5.5 (tests high, code high), pilotés par Maxime Caville |
 | A (approuve) | Louis Scarfone |
-| C (consulté) | agent relecteur 
-[… 2311 caractères coupés à l'export]
+| C (consulté) | agent relect
+[… 2315 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

@@ -49,10 +49,10 @@ Résultat :
 ```
 title:	Socle : projet TypeScript, npm test, règles de contribution et CI
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -105,8 +105,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §5 (premier ticket) et §6, `CLAUDE.md` (« Les
 ## Définition de fini (DoD)
 
 - [ ] critères d'acceptation remplis
-- [ ] tests écrits avant le code (un commit `te
-[… 3243 caractères coupés à l'export]
+- [ ] tests écrits avant le code (un co
+[… 3255 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -234,26 +234,26 @@ Date:   Wed Dec 2 15:24:22 2026 +0100
  1 file changed, 170 insertions(+)
 bench:
 total 0
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 .
-drwxr-xr-x  22 Workingplace  staff  704  2 déc.  15:26 ..
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 resultats
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 .
+drwxr-xr-x  22 ~  staff  704  2 déc.  15:26 ..
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 resultats
 
 src:
 total 0
-drwxr-xr-x   7 Workingplace  staff  224  2 déc.  15:25 .
-drwxr-xr-x  22 Workingplace  staff  704  2 déc.  15:26 ..
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 brique1-recherche
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 brique2-minuteries
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 brique3-chemins
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 brique4-transfert
-drwxr-xr-x   3 Workingplace  staff   96  2 déc.  15:22 serveur
+drwxr-xr-x   7 ~  staff  224  2 déc.  15:25 .
+drwxr-xr-x  22 ~  staff  704  2 déc.  15:26 ..
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 brique1-recherche
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 brique2-minuteries
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 brique3-chemins
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 brique4-transfert
+drwxr-xr-x   3 ~  staff   96  2 déc.  15:22 serveur
 
 tests:
 total 16
-drwxr-xr-x   4 Workingplace  staff   128  2 déc.  15:25 .
-drwxr-xr-x  22 Workingplace  staff   704  2 déc.  15:26 ..
--rw-r--r--   1 Workingplace  staff     0  2 déc.  15:22 .gitkeep
--rw-r--r--   1 Workingplace  staff  6561  2 déc.  15:24 depot.test.ts
+drwxr-xr-x   4 ~  staff   128  2 déc.  15:25 .
+drwxr-xr-x  22 ~  staff   704  2 déc.  15:26 ..
+-rw-r--r--   1 ~  staff     0  2 déc.  15:22 .gitkeep
+-rw-r--r--   1 ~  staff  6561  2 déc.  15:24 depot.test.ts
 .github/pull_request_template.md
 .github/workflows/ci.yml
 .gitignore

@@ -794,7 +794,7 @@ Résultat :
 ```
 title:	Boucle des tours et commande unique de bout en bout (petite échelle)
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -838,8 +838,8 @@ La version de bout en bout : la boucle rejoue les 400 tours de la petite échell
 | --- | --- |
 | R (réalise) | agents Opus 5.5 (tests high, code high), pilotés par Maxime Caville (propriétaire de la boucle, de la commande unique et du README) |
 | A (approuve) | Alexandre Duro (propriétaire du harness) |
-| C (consulté) | Louis Scarfone (propriétaire de la CI) ; agent
-[… 931 caractères coupés à l'export]
+| C (consulté) | Louis Scarfone (propriétaire de la CI) ; a
+[… 935 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

@@ -92,10 +92,10 @@ commit af5cdcc97f2145c5fc1114048665c0d4f5739f4b
  src/brique1-recherche/levenshtein.ts | 260 +++++++++++++++++++++++++++++++++++
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -131,8 +131,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : l
 
 | Rôle | Qui |
 | --- | --- |
-| R (réalise) | agents Opus 5.5 (tests 
-[… 941 caractères coupés à l'export]
+| R (réalise) | agents Opus 5.5
+[… 949 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -1044,3 +1044,333 @@ La limite de 32 caractères se compte avant `toLowerCase`. Une distance peut don
 - L'export des conversations dans `conversations-ia/`.
 
 Je n'ai modifié aucun fichier suivi. Mes scripts d'essai sont dans `/private/tmp/claude-502/relecteur18/`.
+
+## Message reçu (15:37:26 UTC)
+
+The coordinator sent a message while you were working:
+Relecture courte de la pull request #32 (issue #24, un correctif de la brique 1 que tu connais) : c'est le point que tu avais toi-même relevé comme « à améliorer plus tard », retrouvé ensuite par la revue finale. Vise 4 minutes.
+
+Ton worktree de tout à l'heure a changé de branche : il est sur `fix/24-brique1-distance-longue`, qui part de `main` (`git pull` d'abord). Le diff : `git diff origin/main...HEAD` (deux commits, `cb90950` pour les tests puis `2b4bdda` pour le code ; fichiers `tests/brique1.test.ts` et `src/brique1-recherche/levenshtein.ts`). `gh issue view 24 -R RaptorZ99/nuit-blanche-studio` pour les critères.
+
+Ce qui a changé : `distanceLevenshtein` agrandit ses deux rangées quand le second mot ne tient pas dedans, au lieu de rendre `undefined` ; la fabrique lit `id` et `pseudo` une seule fois (`lireCompte`) ; les conversions et la garde écrites pour l'option `noUncheckedIndexedAccess` sont retirées.
+
+Ce que j'attends de toi :
+1. La distance est-elle maintenant juste pour toutes les longueurs ? Relance ta comparaison à ta table naïve, avec des mots de 0 à 200 caractères, dans les deux sens, en alternant mots longs et mots courts (les rangées agrandies gardent-elles quelque chose d'un appel à l'autre ?).
+2. Le chemin chaud paie-t-il le correctif ? La recherche contre 50 000 pseudos fait-elle une allocation de plus ?
+3. La fabrique lit-elle chaque champ une seule fois ? Les messages d'erreur et leur ordre sont-ils restés ceux du contrat (relance tes essais de comptes mal formés) ?
+4. La garde gardée (`dernier !== undefined`) protège-t-elle vraiment quelque chose ? Reste-t-il une conversion qui cache un risque ?
+5. L'ordre des commits, le périmètre des fichiers, `npm run verifier`.
+
+Publie ton verdict dans la pull request #32 (`gh pr review 32 -R RaptorZ99/nuit-blanche-studio --comment --body-file <fichier>`, même format) et rends-moi le verdict avec ce qui reste. Aucune modification de fichier suivi.
+
+Address this before completing your current task.
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git status --short --branch | head -3 && git pull -q && git log --oneline origin/main..HEAD && git diff --stat origin/main...HEAD && gh issue view 24 -R RaptorZ99/nuit-blanche-studio | sed -n '/Critères/,/Fichiers/p'
+```
+
+Résultat :
+
+```
+## fix/24-brique1-distance-longue...origin/fix/24-brique1-distance-longue
+2b4bdda fix(brique1): distance juste sur des mots longs, champs lus une seule fois
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+ src/brique1-recherche/levenshtein.ts |  57 +++++++++++-------
+ tests/brique1.test.ts                | 111 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 147 insertions(+), 21 deletions(-)
+## Critères d'acceptation
+
+- La distance est juste pour deux mots de n'importe quelle longueur, ou la fonction lève une `RangeError` de la brique : jamais `undefined`.
+- Chaque champ d'un compte est lu une seule fois.
+- Test d'abord (rouge), puis le correctif ; `src/contrat.ts` n'est pas modifié.
+
+## Décision
+
+Corrigée aujourd'hui : elle entre dans le périmètre de la séance (une approche branchée par brique, qui tienne face au testeur).
+
+## RACI
+
+R : agents Opus 5.5 (tests, code), pilotés par Louis Scarfone. A : Alexandre Duro. C : agent relecteur. I : Maxime Caville.
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git diff origin/main...HEAD -- src/ && grep -n noUncheckedIndexedAccess tsconfig.json; git show origin/main:tsconfig.json | grep -n noUnchecked
+```
+
+Résultat :
+
+```
+diff --git a/src/brique1-recherche/levenshtein.ts b/src/brique1-recherche/levenshtein.ts
+index 8c67504..1f7f3b1 100644
+--- a/src/brique1-recherche/levenshtein.ts
++++ b/src/brique1-recherche/levenshtein.ts
+@@ -18,9 +18,10 @@ import {
+ 
+ // Les deux rangées de la table de Levenshtein, allouées une seule fois pour tout
+ // le module et réutilisées à chaque distance : 50 000 distances par recherche
+-// ne doivent pas créer 100 000 petits tableaux. Leur taille suffit pour un mot
+-// de LONGUEUR_MAX_SAISIE caractères, la plus longue chaîne qu'on leur passe
+-// (une saisie fait au plus 32 caractères, un pseudo au plus 16).
++// ne doivent pas créer 100 000 petits tableaux. Elles ont une case par lettre
++// du second mot, plus une. Leur taille de départ suffit à la recherche, qui leur
++// passe un pseudo (16 caractères au plus) ; distanceLevenshtein les agrandit si
++// on lui donne un second mot plus long.
+ let rangeePrecedente = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
+ let rangeeCourante = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
+ 
+@@ -37,17 +38,28 @@ let rangeeCourante = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
+  * Les lettres se comparent telles quelles : c'est à l'appelant de mettre les
+  * deux mots en minuscules.
+  *
+- * @param a le premier mot, au plus LONGUEUR_MAX_SAISIE caractères
+- * @param b le second mot, au plus LONGUEUR_MAX_SAISIE caractères
++ * @param a le premier mot, de n'importe quelle longueur
++ * @param b le second mot, de n'importe quelle longueur
+  * @returns la distance, entier de 0 à max(a.length, b.length)
+  *
+  * Complexité : O(a × b) en temps pour deux mots de longueurs a et b (une case
+- * par couple de lettres), O(b) en mémoire, déjà allouée.
++ * par couple de lettres), O(b) en mémoire, déjà allouée dans le cas courant.
+  */
+ export function distanceLevenshtein(a: string, b: string): number {
+   const longueurA = a.length;
+   const longueurB = b.length;
+ 
++  // Un tableau typé ne grandit pas tout seul, et une écriture au-delà de sa
++  // fin est ignorée sans erreur (une lecture rend undefined) : sans ce test,
++  // un second mot trop long donnerait une distance fausse ou undefined. On
++  // agrandit donc les deux rangées, une fois, à la taille du mot. Dans la
++  // recherche, le second mot est un pseudo de 16 caractères au plus : ce test
++  // ne coûte qu'une comparaison par distance et n'alloue jamais rien.
++  if (longueurB + 1 > rangeePrecedente.length) {
++    rangeePrecedente = new Int32Array(longueurB + 1);
++    rangeeCourante = new Int32Array(longueurB + 1);
++  }
++
+   // Rangée 0 : passer du mot vide aux j premières lettres de b coûte j ajouts.
+   for (let j = 0; j <= longueurB; j++) {
+     rangeePrecedente[j] = j;
+@@ -58,13 +70,11 @@ export function distanceLevenshtein(a: string, b: string): number {
+     // Les trois voisines de la case (i, j) : en haut (i - 1, j), à gauche
+     // (i, j - 1) et en diagonale (i - 1, j - 1). On garde la gauche et la
+     // diagonale dans des variables ; seule celle du haut se lit dans 
+[… 4358 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd /private/tmp/claude-502/relecteur18 && W="<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && cat > pr32.ts <<EOF
+let allocs=0; const Orig=Int32Array;
+(globalThis as any).Int32Array=class extends Orig{constructor(...a:any[]){super(...(a as [number]));allocs++}};
+const { distanceLevenshtein, creerChercheurLevenshtein:C } = await import("$W/src/brique1-recherche/levenshtein.ts");
+console.log("allocs au chargement",allocs);
+function mulberry(a:number){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const r=mulberry(2026);
+function lev(a:string,b:string){const t:number[][]=[];for(let i=0;i<=a.length;i++){t.push(new Array(b.length+1).fill(0));t[i]![0]=i}for(let j=0;j<=b.length;j++)t[0]![j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)t[i]![j]=Math.min(t[i-1]![j]!+1,t[i]![j-1]!+1,t[i-1]![j-1]!+(a[i-1]===b[j-1]?0:1));return t[a.length]![b.length]!}
+const AL="abcA_é😀";
+function mot(min:number,max:number){const n=min+Math.floor(r()*(max-min+1));let s="";for(let i=0;i<n;i++)s+=AL[Math.floor(r()*AL.length)];return s}
+let bad=0,n=0;
+for(let k=0;k<6000;k++){
+ const long=k%2===0; const a=long?mot(0,200):mot(0,5), b=long?mot(0,200):mot(0,5);
+ for(const [x,y] of [[a,b],[b,a],[a,"x"],["",b],[b,""]] as [string,string][]){n++;const d=distanceLevenshtein(x,y);if(d!==lev(x,y)){bad++;if(bad<5)console.log("diff",x.length,y.length,d,lev(x,y))}}
+}
+console.log("distance 0..200, deux sens, alterné :",n,"couples,",bad,"écarts; allocs cumulées",allocs);
+// chemin chaud : 50 000 pseudos, rangées déjà grandes ou non
+const mk=(i:number)=>"p"+i.toString(36).padStart(4,"a");
+const comptes=Array.from({length:50000},(_,i)=>({id:i,pseudo:mk(i)}));
+const c=C(comptes);
+const a0=allocs; for(let q=0;q<20;q++)c.chercher("brumlame"+q); console.log("Int32Array alloués pendant 20 recherches x 50 000 :",allocs-a0);
+// mauvais comptes
+const t=(nom:string,f:()=>unknown)=>{try{console.log(nom,"->",JSON.stringify(f()))}catch(e:any){console.log(nom,"->",e.name,":",e.message)}};
+let lectures={id:0,pseudo:0};
+const espion={get id(){lectures.id++;return lectures.id===1?1:-5},get pseudo(){lectures.pseudo++;return lectures.pseudo===1?"Ondine":"x y"}};
+t("accesseurs changeants",()=>C([espion as any]).chercher("ondine"));console.log("lectures",JSON.stringify(lectures));
+for(const [nom,v] of [["null",null],["5",5],["id '1'",{id:"1",pseudo:"abc"}],["id -1",{id:-1,pseudo:"abc"}],["id 2^53",{id:2**53,pseudo:"abc"}],["pseudo 42",{id:1,pseudo:42}],["pseudo ab",{id:1,pseudo:"ab"}],["id -1 + pseudo 42",{id:-1,pseudo:42}],["id '1' + pseudo ab",{id:"1",pseudo:"ab"}]] as [string,unknown][]) t(nom,()=>C([{id:0,pseudo:"Ondine"},v as any]));
+t("non tableau",()=>C("x" as any)); t("saisie 33",()=>c.chercher("q".repeat(33))); t("saisie 42",()=>c.chercher(42 as any));
+EOF
+node pr32.ts 2>&1
+```
+
+Résultat :
+
+```
+allocs au chargement 2
+distance 0..200, deux sens, alterné : 30000 couples, 0 écarts; allocs cumulées 18
+Int32Array alloués pendant 20 recherches x 50 000 : 0
+accesseurs changeants -> [{"id":1,"pseudo":"Ondine","distance":0}]
+lectures {"id":1,"pseudo":1}
+null -> TypeError : Brique 1 : le compte d'indice 1 n'est pas un objet (reçu : null)
+5 -> TypeError : Brique 1 : le compte d'indice 1 n'est pas un objet (reçu : 5)
+id '1' -> TypeError : Brique 1 : le compte d'indice 1 a un id qui n'est pas un nombre (reçu : 1)
+id -1 -> RangeError : Brique 1 : le compte d'indice 1 a un id qui n'est pas un entier d'au moins 0 (reçu : -1)
+id 2^53 -> RangeError : Brique 1 : le compte d'indice 1 a un id qui n'est pas un entier d'au moins 0 (reçu : 9007199254740992)
+pseudo 42 -> TypeError : Brique 1 : le compte d'indice 1 a un pseudo qui n'est pas une chaîne (reçu : 42)
+pseudo ab -> RangeError : Brique 1 : le compte d'indice 1 a un pseudo qui n'a pas la forme permise, de 3 à 16 lettres sans accent, chiffres ou tirets bas (reçu : "ab")
+id -1 + pseudo 42 -> RangeError : Brique 1 : le compte d'indice 1 a un id qui n'est pas un entier d'au moins 0 (reçu : -1)
+id '1' + pseudo ab -> TypeError : Brique 1 : le compte d'indice 1 a un id qui n'est pas un nombre (reçu : 1)
+non tableau -> TypeError : Brique 1 : les comptes doivent être un tableau
+saisie 33 -> RangeError : Brique 1 : la saisie dépasse 32 caractères
+saisie 42 -> TypeError : Brique 1 : la saisie doit être une chaîne
+```
+
+### Réponse de l'agent (15:38:03 UTC)
+
+Tous les essais sont verts. Il reste à vérifier les commits, le test rouge et `npm run verifier`.
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git show --stat --format='%h %s' cb90950 2b4bdda | grep -E '^[0-9a-f]{7}|\|'; grep -rn noUnchecked tsconfig.json; npm run verifier > /private/tmp/claude-502/relecteur18/verif32.log 2>&1; echo "exit=$?"; grep -E '^ℹ (tests|pass|fail)|levenshtein.ts' /private/tmp/claude-502/relecteur18/verif32.log; D=/private/tmp/claude-502/relecteur18/rouge32 && rm -rf $D && mkdir -p $D && git archive cb90950 | tar -x -C $D && ln -s "$PWD/node_modules" $D/node_modules && (cd $D && node --test tests/brique1.test.ts 2>&1 | grep -E '^ℹ (tests|pass|fail)|^not ok|^  not ok|✖' | head -8); git diff origin/main...cb90950 -- tests/brique1.test.ts | grep '^+  test\|^+describe' 
+```
+
+Résultat :
+
+```
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+ tests/brique1.test.ts | 111 ++++++++++++++++++++++++++++++++++++++++++++++++++
+2b4bdda fix(brique1): distance juste sur des mots longs, champs lus une seule fois
+ src/brique1-recherche/levenshtein.ts | 57 +++++++++++++++++++++++-------------
+exit=0
+ℹ tests 353
+ℹ pass 353
+ℹ fail 0
+ℹ   levenshtein.ts     | 100.00 |   100.00 |  100.00 | 
+  ✖ « a » contre 40 « x » vaut 40, dans un sens comme dans l'autre (0.507916ms)
+  ✖ deux mots de 50 caractères qui diffèrent d'une lettre valent 1 (0.567625ms)
+  ✖ le mot vide contre un mot de 100 caractères vaut 100 (0.081375ms)
+  ✖ la distance est la même dans les deux sens, même entre un mot court et un mot long (0.078625ms)
+✖ brique 1, distanceLevenshtein sur des mots de n'importe quelle longueur (1.41275ms)
+  ✖ un pseudo qui change entre deux lectures : la valeur vérifiée est gardée (0.109083ms)
+  ✖ un identifiant qui change entre deux lectures : la valeur vérifiée est gardée (0.351625ms)
+✖ brique 1, chaque champ d'un compte est lu une seule fois (0.506375ms)
++describe("brique 1, distanceLevenshtein sur des mots de n'importe quelle longueur", () => {
++  test("« a » contre 40 « x » vaut 40, dans un sens comme dans l'autre", () => {
++  test("deux mots de 50 caractères qui diffèrent d'une lettre valent 1", () => {
++  test("le mot vide contre un mot de 100 caractères vaut 100", () => {
++  test("la distance est la même dans les deux sens, même entre un mot court et un mot long", () => {
++  test("après un mot de 100 caractères, un mot court donne encore le bon résultat", () => {
++describe("brique 1, chaque champ d'un compte est lu une seule fois", () => {
++  test("un pseudo qui change entre deux lectures : la valeur vérifiée est gardée", () => {
++  test("un identifiant qui change entre deux lectures : la valeur vérifiée est gardée", () => {
+```
+
+### Outil : Bash
+
+```bash
+cd /private/tmp/claude-502/relecteur18/rouge32 && node --test tests/brique1.test.ts 2>&1 | grep -E "^\s+(actual|expected|error):" | sort | uniq -c | head; node --test tests/brique1.test.ts 2>&1 | grep -E '^ℹ (tests|pass|fail)'
+```
+
+Résultat :
+
+```
+   1     actual: [ { id: -1, pseudo: 'Ondine', distance: 0 } ],
+   3     actual: false,
+   1     actual: undefined,
+   1     expected: [ { id: 9, pseudo: 'Ondine', distance: 0 } ],
+   1     expected: 40,
+   3     expected: true,
+ℹ tests 34
+ℹ pass 28
+ℹ fail 6
+```
+
+### Outil : Write
+
+Fichier : `/private/tmp/claude-502/relecteur18/verdict32.md`
+
+```
+**Verdict de l'agent relecteur : APPROUVÉ**
+
+Périmètre relu : `git diff origin/main...HEAD`, soit les commits `cb90950` (tests) et `2b4bdda` (code), dans `tests/brique1.test.ts` et `src/brique1-recherche/levenshtein.ts`.
+
+## Critères d'acceptation (issue #24)
+
+| Critère | Preuve | |
+| --- | --- | --- |
+| Distance juste pour deux mots de n'importe quelle longueur, jamais `undefined` | Comparée à ma table naïve complète : 30 000 couples de 0 à 200 caractères (alphabet avec `é` et émoji), testés dans les deux sens, contre `""` et contre `"x"`, en alternant un tour de mots longs et un tour de mots courts. **0 écart** | OK |
+| Chaque champ d'un compte lu une seule fois | Compte espion dont les accesseurs changent de valeur à la deuxième lecture : `id` est lu 1 fois, `pseudo` 1 fois, et ce sont les valeurs vérifiées qui sont rendues | OK |
+| Test d'abord (rouge), puis le correctif ; contrat inchangé | À `cb90950` : 6 échecs sur 34, pour la bonne raison (`undefined` au lieu de 40, `false` au lieu de `true`, `id: -1` entré sans vérification). Le diff ne touche que les 2 fichiers de l'issue | OK |
+| `npm run verifier` | sortie 0 ; 353 tests, 353 passent ; `levenshtein.ts` à 100 % en lignes, branches et fonctions | OK |
+
+## Les questions de l'orchestrateur
+
+1. **Les rangées agrandies ne gardent rien d'un appel à l'autre.**
+   - La rangée 0 est réécrite de 0 à `longueurB`.
+   - Chaque rangée suivante est écrite en entier avant d'être lue.
+   - Les deux rangées s'agrandissent ensemble, donc l'échange les garde de même taille.
+   - Les cases en trop, au-delà de `longueurB`, ne sont jamais lues.
+   - Les rangées ne rétrécissent jamais. C'est voulu et sans risque : au pire, 2 × 201 entiers dans mes essais.
+2. **Le chemin chaud ne paie pas le correctif.** J'ai remplacé `Int32Array` par une version qui compte les allocations. Après les 2 allocations du chargement, 20 recherches contre 50 000 pseudos n'allouent **0** tableau. Le seul coût ajouté est une comparaison par distance.
+3. **Erreurs et ordre inchangés.** Mes essais de comptes mal formés donnent les mêmes messages qu'avant, dans l'ordre objet, puis id, puis pseudo :
+   - `null` et `5` : « n'est pas un objet » ;
+   - id `"1"` : TypeError ;
+   - id `-1` et `2**53` : RangeError ;
+   - pseudo `42` : TypeError ;
+   - pseudo `"ab"` : RangeError ;
+   - id `-1` avec pseudo `42` : c'est l'id qui est signalé ;
+   - comptes non tableau, saisie de 33 caractères, saisie de type nombre : les messages exacts du contrat.
+4. **La garde `dernier !== undefined` sert vraiment.** Tant que la liste n'est pas pleine, `meilleurs[9]` vaut `undefined` : c'est elle qui fait entrer les 10 premiers comptes. Retirée, la recherche planterait. La garde retirée sur `voisin` ne servait à rien, car `place > 0` garantit un voisin.
+   - **Conversions restantes** : il n'en reste qu'une, `compte as { id: unknown; pseudo: unknown }`, et elle est sans risque. `unknown` force chaque champ à passer par un `typeof` avant usage.
+   - **Lectures de rangées sans `as number`** : elles restent dans les bornes, puisque `longueurB + 1 ≤ length` est maintenant garanti.
+5. **Commits et périmètre** : le commit `test:` précède le commit `fix:`, et seuls les deux fichiers de l'issue changent.
+
+## Problèmes
+
+### Bloquants
+Aucun.
+
+### À améliorer plus tard
+1. **Message ambigu pour un id qui n'est pas un nombre** : `String("1")` affiche « (reçu : 1) », et on croit que l'id était le nombre 1. Ce défaut existait avant cette PR. `JSON.stringify` ou des guillemets lèveraient l'ambiguïté. Cela ne compte pas contre la PR.
+2. **Test « après un mot de 100 caractères, un mot court donne encore le bon résultat »** : il passe déjà sur l'ancien code. C'est un garde-fou de non-régression, il est utile, mais il ne fait pas partie de la preuve rouge.
+
+## Ce que je n'ai pas vérifié
+- La CI GitHub : seul `npm run verifier` a tourné, en local.
+- Le temps de la recherche : je n'ai compté que les allocations, rien n'a été chronométré.
+
+```
+
+Résultat :
+
+```
+File created successfully at: /private/tmp/claude-502/relecteur18/verdict32.md (file state is current in your context — no need to Read it back)
+```
+
+### Outil : Bash
+
+```bash
+gh pr review 32 -R RaptorZ99/nuit-blanche-studio --comment --body-file /private/tmp/claude-502/relecteur18/verdict32.md && echo publié
+```
+
+Résultat :
+
+```
+publié
+```
+
+### Réponse de l'agent (15:38:42 UTC)
+
+**Verdict PR #32 : APPROUVÉ.** Je l'ai publié comme relecture de type commentaire sur la PR #32. Le texte est aussi dans `/private/tmp/claude-502/relecteur18/verdict32.md`.
+
+1. **La distance est maintenant juste pour toutes les longueurs.** J'ai relancé la comparaison à ma table naïve sur 30 000 couples de 0 à 200 caractères, dans les deux sens, contre le mot vide et contre `"x"`, en alternant mots longs et mots courts : aucun écart.
+   - Les rangées agrandies ne gardent rien d'un appel à l'autre. La rangée 0 est réécrite à chaque appel, chaque rangée est écrite en entier avant d'être lue, et les deux s'agrandissent ensemble.
+   - Elles ne rétrécissent jamais, ce qui est sans risque.
+2. **Le chemin chaud ne paie pas le correctif.** J'ai compté les créations de `Int32Array` : aucune pendant 20 recherches contre 50 000 pseudos. Le seul coût ajouté est une comparaison par distance.
+3. **La fabrique lit chaque champ une seule fois.** Un compte piégé, dont `id` et `pseudo` changent de valeur à la deuxième lecture, est lu une fois par champ, et c'est la valeur vérifiée qui est gardée. Mes essais de comptes mal formés donnent les mêmes messages qu'avant, dans l'ordre objet, puis id, puis pseudo, comme le contrat le demande.
+4. **La garde `dernier !== undefined` sert vraiment.** C'est elle qui laisse entrer les 10 premiers comptes tant que la liste n'est pas pleine ; sans elle, la recherche planterait. Celle qu'on a retirée sur `voisin` ne servait à rien.
+   - Il ne reste qu'une conversion, `compte as { id: unknown; pseudo: unknown }`, et elle ne cache aucun risque : chaque champ passe par un `typeof` avant d'être utilisé.
+5. **Commits, périmètre et `npm run verifier` sont en ordre.**
+   - Le commit de tests `cb90950` passe avant le code `2b4bdda`. Il échoue bien sur l'ancien code (6 tests sur 34) et pour la bonne raison : `undefined` au lieu de 40, et un id de -1 qui entrait sans vérification.
+   - Seuls les deux fichiers de l'issue ont changé.
+   - `npm run verifier` passe : 353 tests sur 353, `levenshtein.ts` couvert à 100 %.
+
+**Ce qui reste, sans bloquer :**
+- Le message d'erreur d'un id qui n'est pas un nombre affiche « (reçu : 1) » pour la chaîne `"1"`, ce qui est ambigu. Le défaut existait avant cette PR.
+- Un des 7 nouveaux tests passe déjà sur l'ancien code. Il protège contre une régression, mais ne compte pas dans la preuve en rouge.
+- Je n'ai pas vu la CI GitHub, et je n'ai rien chronométré : j'ai seulement compté les allocations.
+
+Je n'ai modifié aucun fichier suivi. Le worktree a été mis à jour avec `git pull`.

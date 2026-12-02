@@ -115,10 +115,10 @@ alea.test.ts
 depot.test.ts
 title:	Brique 2 : instance de référence, puis tas binaire
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 2
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -149,10 +149,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : u
 
 ## Fichiers
 
-`src/brique2-minuteries/` et `tests/brique2.test.ts`, rien d'autre.
-
-
-[… 1018 caractères coupés à l'export]
+`src/brique2-minuteries/` et `tests/brique2.test.ts`, rien d'
+[… 1026 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -165,7 +163,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (48.4KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/biofj30bk.txt
+Output too large (48.4KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/biofj30bk.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).

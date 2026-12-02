@@ -83,27 +83,27 @@ b4b9a90 chore(socle): projet TypeScript, npm test, lint et couverture
 a27dfd9 Brique 4 : transfert entre deux villes, coffre et inventaire modulables
 df45634 Cadrage du sujet libre : cahier des charges et fiche de cadrage
 total 232
-drwxr-xr-x  21 Workingplace  staff    672  2 déc.  15:29 .
-drwxr-xr-x   4 Workingplace  staff    128  2 déc.  15:29 ..
--rw-r--r--   1 Workingplace  staff    112  2 déc.  15:29 .git
-drwxr-xr-x   4 Workingplace  staff    128  2 déc.  15:29 .github
--rw-r--r--   1 Workingplace  staff     39  2 déc.  15:29 .gitignore
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:29 adr
--rw-r--r--   1 Workingplace  staff   2791  2 déc.  15:29 BACKLOG.md
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:29 bench
--rw-r--r--   1 Workingplace  staff    826  2 déc.  15:29 biome.json
--rw-r--r--   1 Workingplace  staff   9473  2 déc.  15:29 CAHIER_DES_CHARGES.md
--rw-r--r--   1 Workingplace  staff   5075  2 déc.  15:29 CLAUDE.md
--rw-r--r--   1 Workingplace  staff   4359  2 déc.  15:29 CONTRIBUTING.md
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:29 conversations-ia
--rw-r--r--   1 Workingplace  staff  12741  2 déc.  15:29 FICHE_DE_CADRAGE.md
--rw-r--r--   1 Workingplace  staff   1497  2 déc.  15:29 JOURNAL_IA.md
--rw-r--r--   1 Workingplace  staff  34941  2 déc.  15:29 package-lock.json
--rw-r--r--   1 Workingplace  staff    910  2 déc.  15:29 package.json
--rw-r--r--   1 Workingplace  staff   4670  2 déc.  15:29 README.md
-drwxr-xr-x   7 Workingplace  staff    224  2 déc.  15:29 src
-drwxr-xr-x   4 Workingplace  staff    128  2 déc.  15:29 tests
--rw-r--r--   1 Workingplace  staff    482  2 déc.  15:29 tsconfig.json
+drwxr-xr-x  21 ~  staff    672  2 déc.  15:29 .
+drwxr-xr-x   4 ~  staff    128  2 déc.  15:29 ..
+-rw-r--r--   1 ~  staff    112  2 déc.  15:29 .git
+drwxr-xr-x   4 ~  staff    128  2 déc.  15:29 .github
+-rw-r--r--   1 ~  staff     39  2 déc.  15:29 .gitignore
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:29 adr
+-rw-r--r--   1 ~  staff   2791  2 déc.  15:29 BACKLOG.md
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:29 bench
+-rw-r--r--   1 ~  staff    826  2 déc.  15:29 biome.json
+-rw-r--r--   1 ~  staff   9473  2 déc.  15:29 CAHIER_DES_CHARGES.md
+-rw-r--r--   1 ~  staff   5075  2 déc.  15:29 CLAUDE.md
+-rw-r--r--   1 ~  staff   4359  2 déc.  15:29 CONTRIBUTING.md
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:29 conversations-ia
+-rw-r--r--   1 ~  staff  12741  2 déc.  15:29 FICHE_DE_CADRAGE.md
+-rw-r--r--   1 ~  staff   1497  2 déc.  15:29 JOURNAL_IA.md
+-rw-r--r--   1 ~  staff  34941  2 déc.  15:29 package-lock.json
+-rw-r--r--   1 ~  staff    910  2 déc.  15:29 package.json
+-rw-r--r--   1 ~  staff   4670  2 déc.  15:29 README.md
+drwxr-xr-x   7 ~  staff    224  2 déc.  15:29 src
+drwxr-xr-x   4 ~  staff    128  2 déc.  15:29 tests
+-rw-r--r--   1 ~  staff    482  2 déc.  15:29 tsconfig.json
 ./.git
 ./.github/pull_request_template.md
 ./.github/workflows/ci.yml
@@ -484,10 +484,10 @@ Résultat :
 ```
 title:	Contrat entre les briques, fonctions vides et commande unique
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -520,8 +520,8 @@ Un contrat écrit, une fonction vide pour tout ce qui reste à écrire, et la co
 
 Le cadrage ne tranche pas ces points. L'équipe a mandaté l'orchestrateur le 2 décembre 2026 pour choisir ; chaque responsable confirme ou corrige.
 
-**Brique 1.** Une fabrique reçoit les comptes une fois (un index pourra se construire hors du tour), puis une fonction cherche une saisie. La casse est normalisée des deux côtés. Au plus 10 propositions (identifiant, pseudo, distance), triées par distance, puis par pseudo nor
-[… 3279 caractères coupés à l'export]
+**Brique 1.** Une fabrique reçoit les comptes une fois (un index pourra se construire hors du tour), puis une fonction cherche une saisie. La casse est normalisée des deux côtés. Au plus 10 propositions (identifiant, pseudo, distance), triées par distance, puis par ps
+[… 3287 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

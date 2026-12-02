@@ -141,7 +141,7 @@ tout.test.ts
 }
 title:	Boucle des tours et commande unique de bout en bout (petite échelle)
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -165,8 +165,8 @@ La version de bout en bout : la boucle rejoue les 400 tours de la petite échell
 
 ## Critères d'acceptation
 
-- `src/serveur/` charge les données de `data/petite/`, les valide, prépare les briques (hors chronomètre), puis rejoue les 400 tours. Dans un tour : les recherches du tour, les minuteries (événements puis déclenchement), les chemins, les transferts. Ch
-[… 2711 caractères coupés à l'export]
+- `src/serveur/` charge les données de `data/petite/`, les valide, prépare les briques (hors chronomètre), puis rejoue les 400 tours. Dans un tour : les recherches du tour, les minuteries (événements puis déclenchement), les chemins, les transferts
+[… 2715 caractères coupés à l'export]
 ```
 
 ### Outil : Read
@@ -5471,7 +5471,7 @@ e095d54 fix(commande): le tableau ne dit plus « tient » pour la somme
 160: * l'enclume l'enclume plus au moins un objet ordinaire.
 title:	README : objets de 0,1 à 35 kg, alors que l'enclume du cas limite pèse 60 kg
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun, revue finale
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)

@@ -100,10 +100,10 @@ alea.test.ts
 depot.test.ts
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -149,8 +149,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 1, `CLAUDE.md` (pièges de la brique 
 ## Définition de fini (DoD)
 
 - [ ] critères d'acceptation remplis
-- [ ] tests écrits av
-[… 572 caractères coupés à l'export]
+- [ ] tests é
+[… 580 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -163,7 +163,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (40.3KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/baruo4j24.txt
+Output too large (40.3KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/baruo4j24.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).
@@ -1559,3 +1559,364 @@ Les messages annoncés en entier par le contrat sont vérifiés au caractère pr
 ## 5. Ligne proposée pour `JOURNAL_IA.md`
 
 > 2026-12-02, brique 1, agent de tests (Opus 5.5) : demandé l'instance de référence (15 comptes, 6 saisies) et les cas limites de l'issue #3 ; gardé les distances calculées à la main, avec un alignement et une borne par pseudo, et 27 tests rouges sur « à implémenter » ; rejeté l'idée de choisir des pseudos qui avantagent `Kraken` ; trouvé : avec la distance de Levenshtein pure, la décoration oubliée met xX_Kraken_Xx seulement 8e, derrière des pseudos sans rapport de 6 ou 7 lettres.
+
+## Message reçu (15:34:09 UTC)
+
+The coordinator sent a message while you were working:
+Nouvelle issue pour toi, trouvée par la revue finale : l'issue #24 (`gh issue view 24 -R RaptorZ99/nuit-blanche-studio`). Écris le test qui la montre, dans `tests/brique1.test.ts`. Vise 4 minutes.
+
+Ton worktree a changé de branche : il est maintenant sur `fix/24-brique1-distance-longue`, qui part de `main` (la brique 1 y est fusionnée, avec le code de l'agent de code dans `src/brique1-recherche/levenshtein.ts`). Tu ne modifies pas ce code.
+
+Le constat : `distanceLevenshtein`, exportée par `src/brique1-recherche/levenshtein.ts`, rend `undefined` sans erreur quand son second mot dépasse 32 caractères (`distanceLevenshtein("a", "x".repeat(40))` rend `undefined` au lieu de 40) : ses deux rangées ont une taille fixe et l'écriture hors d'un tableau typé est ignorée en silence. La brique reste juste aujourd'hui parce que `chercher` passe toujours le pseudo (16 caractères au plus) en second, mais une saisie mise en minuscules peut atteindre 64 unités, et une approche B ou C qui réutiliserait la fonction dans l'autre sens aurait des distances fausses.
+
+Tests à ajouter (ne touche pas aux tests existants) :
+1. **La distance est juste pour des mots de n'importe quelle longueur** : `("a", 40 fois "x")` vaut 40 ; `(40 fois "x", "a")` vaut 40 ; deux mots de 50 caractères qui diffèrent d'une lettre valent 1 ; un mot vide contre un mot de 100 caractères vaut 100 ; la distance est la même dans les deux sens (symétrie) sur quelques couples de longueurs très différentes. Écris les valeurs attendues à la main en commentaire. Le résultat est toujours un entier, jamais `undefined`.
+2. **Après un mot long, un mot court donne encore le bon résultat** (les rangées partagées ne gardent rien du calcul précédent) : refais une des distances de l'instance de référence juste après un calcul sur un mot de 100 caractères.
+3. **Un compte dont un champ change entre deux lectures** : un compte dont le `pseudo` est un accesseur qui rend une chaîne valide à la première lecture et autre chose ensuite ne fait pas planter la fabrique avec une erreur sans le préfixe « Brique 1 : » ; la brique lit chaque champ une seule fois et garde la valeur qu'elle a vérifiée (le chercheur créé retrouve ce pseudo).
+
+`npm run lint` et `npm run types` passent ; `npm test` doit être rouge sur ces nouveaux tests seulement (dis-moi lesquels sont rouges). Commit `test(brique1): distance sur des mots longs, champ lu une seule fois`, identité par défaut du dépôt, même ligne `Co-Authored-By` qu'avant, puis `git push -u origin fix/24-brique1-distance-longue`.
+
+Address this before completing your current task.
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git status --short; git branch --show-current; git log --oneline -3; gh issue view 24 -R RaptorZ99/nuit-blanche-studio | sed -n 1,60p; ls src/brique1-recherche; cat src/brique1-recherche/levenshtein.ts; cat src/brique1-recherche/index.ts
+```
+
+Résultat :
+
+```
+fix/24-brique1-distance-longue
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+09aec18 Merge branch 'main' into feat/7-generateur-comptes-minuteries
+decfe03 Fusion de la PR #15 : brique 4, instance de référence et glouton par ratio (#6)
+title:	Brique 1 : distanceLevenshtein rend undefined sans erreur au-delà de 32 caractères
+state:	OPEN
+author:	RaptorZ99 ([nom affiché])
+labels:	brique 1, revue finale
+comments:	0
+assignees:	RaptorZ99 ([nom affiché])
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	24
+--
+Trouvé par la revue finale du 2 décembre 2026 (agent testeur, effort xhigh, sur un clone neuf de `main`).
+
+## Constat
+
+`distanceLevenshtein`, exportée par `src/brique1-recherche/levenshtein.ts`, rend `undefined` sans erreur quand son second mot dépasse 32 caractères : `distanceLevenshtein("a", "x".repeat(40))` rend `undefined` au lieu de 40. Les deux rangées de travail ont une taille fixe et l'écriture hors d'un tableau typé est ignorée en silence.
+
+La brique reste juste aujourd'hui : `chercher` passe toujours le pseudo (16 caractères au plus) en second. Mais une saisie mise en minuscules peut atteindre 64 unités, et une approche B ou C qui réutiliserait la fonction avec les arguments dans l'autre sens aurait des distances fausses sans aucune erreur. Second point, mineur : un compte dont le pseudo change entre la vérification et la lecture fait planter la fabrique sans le préfixe « Brique 1 : » (le champ est lu deux fois).
+
+## Critères d'acceptation
+
+- La distance est juste pour deux mots de n'importe quelle longueur, ou la fonction lève une `RangeError` de la brique : jamais `undefined`.
+- Chaque champ d'un compte est lu une seule fois.
+- Test d'abord (rouge), puis le correctif ; `src/contrat.ts` n'est pas modifié.
+
+## Décision
+
+Corrigée aujourd'hui : elle entre dans le périmètre de la séance (une approche branchée par brique, qui tienne face au testeur).
+
+## RACI
+
+R : agents Opus 5.5 (tests, code), pilotés par Louis Scarfone. A : Alexandre Duro. C : agent relecteur. I : Maxime Caville.
+
+index.ts
+levenshtein.ts
+// Brique 1, approche A : la distance de Levenshtein en force brute.
+//
+// Pour chaque saisie, on calcule la distance entre la saisie et chacun des
+// pseudos, sans exception, et on garde les 10 plus proches. C'est l'approche
+// exacte : elle ne rate jamais le bon compte, mais elle paie une distance par
+// compte. C'est précisément ce coût que l'équipe veut mesurer (FICHE_DE_CADRAGE.md
+// §4) : aucune astuce ici pour éviter un calcul (ni borne d'arrêt, ni filtre par
+// longueur, ni retrait des décorations).
+
+import {
+  type ChercheurDePseudo,
+  type Compte,
+  FORME_PSEUDO,
+  LONGUEUR_MAX_SAISIE,
+  MAX_PROPOSITIONS,
+  type Proposition,
+} from "../contrat.ts";
+
+// Les deux rangées de la table de Levenshtein, allouées une seule fois pour tout
+// le module et réutilisées à chaque distance : 50 000 distances par recherche
+// ne doive
+[… 10616 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && sed -n 36,50p tests/brique1.test.ts; tail -5 tests/brique1.test.ts; git diff main --stat -- tests/brique1.test.ts
+```
+
+Résultat :
+
+```
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { creerChercheurDePseudo } from "../src/brique1-recherche/index.ts";
+import {
+  type Compte,
+  LONGUEUR_MAX_SAISIE,
+  MAX_PROPOSITIONS,
+  type Proposition,
+} from "../src/contrat.ts";
+
+// =============================================================================
+// L'instance de référence
+// =============================================================================
+
+    // (TypeError) : c'est l'indice 1 qui doit être signalé.
+    const comptes = [valide, { id: -1, pseudo: "Pakoto" }, null] as unknown as Compte[];
+    assert.throws(() => creerChercheurDePseudo(comptes), { name: "RangeError", message: debut });
+  });
+});
+```
+
+### Outil : Edit
+
+Fichier : `<cours>/nuit-blanche-studio/.claude/worktrees/issue-3/tests/brique1.test.ts`
+
+Remplacer :
+```
+import { creerChercheurDePseudo } from "../src/brique1-recherche/index.ts";
+
+```
+
+Par :
+```
+import { creerChercheurDePseudo } from "../src/brique1-recherche/index.ts";
+import { distanceLevenshtein } from "../src/brique1-recherche/levenshtein.ts";
+
+```
+
+Résultat :
+
+```
+The file <cours>/nuit-blanche-studio/.claude/worktrees/issue-3/tests/brique1.test.ts has been updated successfully.
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && cat >> tests/brique1.test.ts <<'EOF'
+
+// =============================================================================
+// La distance sur des mots longs, et les champs lus une seule fois (issue #24)
+// =============================================================================
+
+describe("brique 1, distanceLevenshtein sur des mots de n'importe quelle longueur", () => {
+  /**
+   * Vérifie que la distance de `a` à `b` vaut `attendue`, que c'est bien un
+   * entier (jamais undefined), et qu'elle est la même dans les deux sens : on
+   * passe de `a` à `b` en défaisant à l'envers les opérations qui mènent de
+   * `b` à `a` (un ajout devient un retrait, un remplacement reste un
+   * remplacement), donc la distance est symétrique.
+   */
+  function verifierDistance(a: string, b: string, attendue: number): void {
+    const aller = distanceLevenshtein(a, b);
+    const retour = distanceLevenshtein(b, a);
+    assert.ok(Number.isInteger(aller), `distance de ${a.length} à ${b.length} lettres : ${aller}`);
+    assert.ok(Number.isInteger(retour), `distance de ${b.length} à ${a.length} lettres : ${retour}`);
+    assert.equal(aller, attendue);
+    assert.equal(retour, attendue);
+  }
+
+  // « a » contre 40 « x » : on remplace le a par un x, puis on ajoute les 39
+  // autres x : 40 opérations. Les longueurs diffèrent de 39 et le a n'est pas
+  // un x, donc on ne peut pas faire mieux : distance 40. C'est l'exemple de
+  // l'issue : le second mot dépasse 32 caractères.
+  test("« a » contre 40 « x » vaut 40, dans un sens comme dans l'autre", () => {
+    assert.equal(distanceLevenshtein("a", "x".repeat(40)), 40);
+    assert.equal(distanceLevenshtein("x".repeat(40), "a"), 40);
+  });
+
+  // 49 « a » puis un « b », contre 50 « a » : même longueur, une seule place
+  // différente (la dernière) : un remplacement, b -> a. Distance 1.
+  test("deux mots de 50 caractères qui diffèrent d'une lettre valent 1", () => {
+    verifierDistance(`${"a".repeat(49)}b`, "a".repeat(50), 1);
+  });
+
+  // Le mot vide contre 100 « z » : 100 ajouts, et il en faut au moins 100
+  // puisque les longueurs diffèrent de 100. Distance 100.
+  test("le mot vide contre un mot de 100 caractères vaut 100", () => {
+    verifierDistance("", "z".repeat(100), 100);
+  });
+
+  // Trois couples de longueurs très différentes, calculés à la main :
+  // - « brumelame » (9) contre « brumelame » suivi de 31 tirets bas (40) :
+  //   on garde les 9 lettres et on ajoute les 31 tirets bas ; les longueurs
+  //   diffèrent de 31 : distance 31.
+  // - « abc » (3) contre « abc » répété 20 fois (60) : on garde le premier
+  //   « abc » et on ajoute les 57 autres lettres ; les longueurs diffèrent de
+  //   57 : distance 57.
+  // - « xyz » (3) contre 64 « a » : aucune lettre commune, on remplace x, y, z
+  //   par trois a et on ajoute les 61 autres ; chacune des 64 lettres du long
+  //   mot coûte une opération (aucune ne peut être gardée) : distance 64.
+  test("la distance est la même dans les deux sens, même entre un mot court et un mot long", () => {
+    verifierDistance("brumelame", `brumelame${"_".repeat(31)}`, 31);
+    verifierDistance("abc", "abc".repeat(20), 57);
+    verifierDistance("xyz", "a".repeat(64), 64);
+  });
+
+  // Les rangées de travail sont partagées entre deux appels : un calcul sur un
+  // mot de 100 caractères ne doit rien laisser qui fausse le suivant. On refait
+  // juste après deux distances de l'instance de référence : zehpyr_42 ->
+  // zephyr_42 vaut 2 (deux remplacements), kraken -> xx_kraken_xx vaut 6 (six
+  // ajouts) ; et la recherche « Brumlame » rend toujours Brumelame à 1.
+  test("après un mot de 100 caractères, un mot court donne encore le bon résultat", () => {
+    distanceLevenshtein("a", "x".repeat(100));
+    distanceLevenshtein("x".repeat(100), "a");
+    assert.equal(distanceLevenshtein("zehpyr_42", "zephyr_42"), 2);
+    assert.equal(distanceLevenshtein("kraken", "xx_kraken_xx"), 6);
+    const chercheur = creerChercheurDePseudo(COMPTES);
+    assert.deepEqual(chercheur.chercher("Brumlame")[0], attendu("Brumelame", 1));
+  });
+});
+
+describe("brique 1, chaque champ d'un compte est lu une seule fois", () => {
+  // Un compte dont le pseudo est un accesseur : il rend « Ondine » à la
+  // première lecture, puis 42. La brique doit lire le champ une fois, vérifier
+  // cette valeur et la garder : la fabrique ne plante pas (surtout pas avec une
+  // erreur sans le préfixe « Brique 1 : ») et le chercheur retrouve Ondine.
+  test("un pseudo qui change entre deux lectures : la valeur vérifiée est gardée", () => {
+    let lectures = 0;
+    const compte = {
+      id: 9,
+      get pseudo(): unknown {
+        lectures++;
+        return lectures === 1 ? "Ondine" : 42;
+      },
+    } as unknown as Compte;
+    const chercheur = creerChercheurDePseudo([compte]);
+    assert.deepEqual(chercheur.chercher("Ondine"), [{ id: 9, pseudo: "Ondine", distance: 0 }]);
+  });
+
+  // Même chose pour l'identifiant : 9 à la première lecture, puis -1. La
+  // proposition doit porter l'identifiant vérifié, 9.
+  test("un identifiant qui change entre deux lectures : la valeur vérifiée est gardée", () => {
+    let lectures = 0;
+    const compte = {
+      get id(): unknown {
+        lectures++;
+        return lectures === 1 ? 9 : -1;
+      },
+      pseudo: "Ondine",
+    } as unknown as Compte;
+    const chercheur = creerChercheurDePseudo([compte]);
+    assert.deepEqual(chercheur.chercher("Ondine"), [{ id: 9, pseudo: "Ondine", distance: 0 }]);
+  });
+});
+EOF
+npm run format >/dev/null 2>&1; npm run lint 2>&1 | tail -2; npm run types 2>&1 | tail -2; npm test 2>&1 | grep -E "^ℹ (tests|pass|fail)"; npm test 2>&1 | sed -n '/failing tests/,$p' | grep -E "^✖|TypeError|actual|expected" | head -30
+```
+
+Résultat :
+
+```
+Checked 37 files in 14ms. No fixes applied.
+> tsc --noEmit
+
+ℹ tests 353
+ℹ pass 347
+ℹ fail 6
+✖ failing tests:
+✖ « a » contre 40 « x » vaut 40, dans un sens comme dans l'autre (0.6905ms)
+    actual: undefined,
+    expected: 40,
+✖ deux mots de 50 caractères qui diffèrent d'une lettre valent 1 (0.668584ms)
+    actual: false,
+    expected: true,
+✖ le mot vide contre un mot de 100 caractères vaut 100 (0.078792ms)
+    actual: false,
+    expected: true,
+✖ la distance est la même dans les deux sens, même entre un mot court et un mot long (0.143625ms)
+    actual: false,
+    expected: true,
+✖ un pseudo qui change entre deux lectures : la valeur vérifiée est gardée (0.127583ms)
+  TypeError [Error]: compte.pseudo.toLowerCase is not a function
+✖ un identifiant qui change entre deux lectures : la valeur vérifiée est gardée (0.458125ms)
+  + actual - expected
+    actual: [ { id: -1, pseudo: 'Ondine', distance: 0 } ],
+    expected: [ { id: 9, pseudo: 'Ondine', distance: 0 } ],
+[This command modified 1 file you've previously read: .claude/worktrees/issue-3/tests/brique1.test.ts. Call Read before editing.]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git status --short && git diff --numstat && git add tests/brique1.test.ts && git commit -q -m "test(brique1): distance sur des mots longs, champ lu une seule fois
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -u origin fix/24-brique1-distance-longue 2>&1 | tail -1 && git log --oneline -2
+```
+
+Résultat :
+
+```
+ M tests/brique1.test.ts
+111	0	tests/brique1.test.ts
+branch 'fix/24-brique1-distance-longue' set up to track 'origin/fix/24-brique1-distance-longue'.
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+```
+
+### Réponse de l'agent (15:35:24 UTC)
+
+Les tests de l'issue #24 sont écrits, commités et poussés : 6 sont rouges sur le code actuel, et le 7e passe déjà. `npm run lint` et `npm run types` passent.
+
+## 1. Branche et fichiers
+
+```
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+```
+
+Branche `fix/24-brique1-distance-longue`, poussée sur origin. Un seul fichier touché, `<cours>/nuit-blanche-studio/.claude/worktrees/issue-3/tests/brique1.test.ts`, avec 111 lignes ajoutées et aucune retirée. Les tests existants sont intacts, et je n'ai pas touché au code de la brique.
+
+## 2. Résultat de `npm test`
+
+`tests 353, pass 347, fail 6`. Les 6 rouges sont tous des nouveaux tests :
+
+| Test | Ce qu'il reçoit au lieu du bon résultat |
+| --- | --- |
+| « a » contre 40 « x » vaut 40, dans les deux sens | `undefined` au lieu de 40 |
+| deux mots de 50 caractères qui diffèrent d'une lettre valent 1 | un résultat qui n'est pas un entier |
+| le mot vide contre 100 caractères vaut 100 | un résultat qui n'est pas un entier |
+| même distance dans les deux sens, mot court contre mot long | un résultat qui n'est pas un entier |
+| pseudo qui change entre deux lectures | `TypeError: compte.pseudo.toLowerCase is not a function`, sans le préfixe « Brique 1 : » |
+| identifiant qui change entre deux lectures | une proposition avec l'id -1 au lieu de 9 |
+
+**Le test qui passe déjà** : « après un mot de 100 caractères, un mot court donne encore le bon résultat ». C'est normal : aujourd'hui, ce qui dépasse 32 caractères n'est jamais écrit, donc rien ne reste pour fausser l'appel suivant. Ce test sert à vérifier que le correctif ne casse rien, par exemple s'il agrandit les rangées de travail.
+
+## 3. Ce que vérifient les tests
+
+- **Mots de n'importe quelle longueur** : une petite fonction d'aide vérifie la valeur, que le résultat est un entier, et qu'il est le même dans les deux sens. Valeurs calculées à la main, avec le raisonnement en commentaire :
+  - `"a"` contre 40 « x » vaut 40 ;
+  - 49 « a » suivis d'un « b », contre 50 « a », vaut 1 ;
+  - le mot vide contre 100 « z » vaut 100 ;
+  - `brumelame` contre `brumelame` suivi de 31 tirets bas vaut 31 ;
+  - `abc` contre `abc` répété 20 fois vaut 57 ;
+  - `xyz` contre 64 « a » vaut 64.
+- **Après un mot long** : deux calculs sur 100 caractères, puis `zehpyr_42`/`zephyr_42` doit valoir 2, `kraken`/`xx_kraken_xx` 6, et `chercher("Brumlame")` doit rendre Brumelame à 1 en tête.
+- **Champ lu une seule fois** : un pseudo qui rend « Ondine » à la première lecture puis 42, et un identifiant qui rend 9 puis -1. Dans les deux cas, la fabrique ne doit pas lever d'erreur et `chercher("Ondine")` doit rendre `[{ id: 9, pseudo: "Ondine", distance: 0 }]`.
+
+## 4. Choix au-delà de la consigne
+
+- **Test sur l'identifiant** : j'ai ajouté le cas de l'identifiant qui change entre deux lectures, en plus de celui du pseudo. L'issue demande que chaque champ soit lu une seule fois, et le code lit l'id deux fois aussi : il est lu une fois pour la vérification, puis relu au moment de ranger le compte.
+- **Pas de `RangeError` admise** : l'issue accepte une `RangeError` de la brique au lieu de la distance juste. Mes tests, eux, exigent la valeur exacte, comme le demandait ta consigne. Si l'agent de code choisit plutôt de lever une `RangeError`, les quatre tests sur les mots longs devront changer, et c'est à l'équipe de trancher.
+
+## 5. Ligne proposée pour `JOURNAL_IA.md`
+
+> 2026-12-02, brique 1, agent de tests (Opus 5.5), issue #24 : demandé les tests de la distance sur des mots de plus de 32 caractères et du champ lu une seule fois ; gardé 7 tests (valeurs calculées à la main, symétrie, résultat toujours entier), dont 6 rouges ; ajouté le cas de l'identifiant qui change entre deux lectures ; trouvé : l'id est lu deux fois, comme le pseudo, et la proposition peut porter un id jamais vérifié (-1).

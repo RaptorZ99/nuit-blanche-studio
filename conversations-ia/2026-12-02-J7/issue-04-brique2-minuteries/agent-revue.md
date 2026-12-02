@@ -118,10 +118,10 @@ Date:   Wed Dec 2 15:52:35 2026 +0100
  2 files changed, 253 insertions(+), 6 deletions(-)
 title:	Brique 2 : instance de référence, puis tas binaire
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 2
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -144,8 +144,8 @@ L'instance de référence et son test d'abord, puis l'approche A de la fiche : u
 
 - `tests/brique2.test.ts` porte l'instance de référence de la fiche : 8 minuteries sur 6 tours, dont deux à la même échéance (l'ordre d'armement départage), une reportée, une annulée puis réarmée, une reportée au tour en cours, une remise à zéro quotidienne au-delà de la roue de 12 000 tours.
 - L'ordre de déclenchement attendu, tour par tour, est écrit à la main avec son raisonnement en commentaire. Le relecteur le recalcule sans regarder celui de l'auteur.
-- Le test échoue
-[… 1972 caractères coupés à l'export]
+- Le tes
+[… 1980 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

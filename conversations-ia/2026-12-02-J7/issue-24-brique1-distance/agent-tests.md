@@ -100,10 +100,10 @@ alea.test.ts
 depot.test.ts
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -149,8 +149,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 1, `CLAUDE.md` (pièges de la brique 
 ## Définition de fini (DoD)
 
 - [ ] critères d'acceptation remplis
-- [ ] tests écrits av
-[… 572 caractères coupés à l'export]
+- [ ] tests é
+[… 580 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -163,7 +163,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (40.3KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/baruo4j24.txt
+Output too large (40.3KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/baruo4j24.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).
@@ -1593,10 +1593,10 @@ af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherch
 decfe03 Fusion de la PR #15 : brique 4, instance de référence et glouton par ratio (#6)
 title:	Brique 1 : distanceLevenshtein rend undefined sans erreur au-delà de 32 caractères
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1, revue finale
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -1651,8 +1651,8 @@ import {
 
 // Les deux rangées de la table de Levenshtein, allouées une seule fois pour tout
 // le module et réutilisées à chaque distance : 50 000 distances par recherche
-// ne doivent pas c
-[… 10608 caractères coupés à l'export]
+// ne doive
+[… 10616 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
