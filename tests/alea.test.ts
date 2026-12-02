@@ -156,6 +156,45 @@ describe("choisir et mélanger", () => {
   });
 });
 
+describe("le choix pondéré", () => {
+  test("chaque valeur sort selon son poids : 60, 28, 10, 2", () => {
+    const alea = creerAlea(2026, "pondere");
+    const compte = new Map<string, number>();
+    const raretes = ["commun", "rare", "epique", "legendaire"];
+    for (let i = 0; i < 10_000; i++) {
+      const r = alea.choisirPondere(raretes, [60, 28, 10, 2]);
+      compte.set(r, (compte.get(r) ?? 0) + 1);
+    }
+    // Tolérance large : on vérifie la proportion, pas le hasard au tirage près.
+    const attendu = { commun: 6000, rare: 2800, epique: 1000, legendaire: 200 };
+    for (const [rarete, n] of Object.entries(attendu)) {
+      const vu = compte.get(rarete) ?? 0;
+      assert.ok(Math.abs(vu - n) < n * 0.1 + 30, `${rarete} : ${vu} au lieu de ${n} environ`);
+    }
+  });
+
+  test("un poids nul ne sort jamais, des poids à virgule marchent", () => {
+    const alea = creerAlea(2026, "pondere");
+    for (let i = 0; i < 1000; i++) {
+      assert.notEqual(alea.choisirPondere(["a", "b", "c"], [0.3, 0, 0.7]), "b");
+      assert.equal(alea.choisirPondere(["x", "seul"], [0, 5]), "seul");
+    }
+  });
+
+  test("il consomme un seul tirage, comme choisir", () => {
+    const a = creerAlea(2026, "pondere");
+    const b = creerAlea(2026, "pondere");
+    a.choisirPondere(["a", "b"], [1, 1]);
+    b.reel();
+    assert.equal(a.reel(), b.reel());
+  });
+
+  test("l'ajouter n'a pas changé les autres tirages", () => {
+    const alea = creerAlea(2026, "brique1");
+    assert.equal(alea.entier(0, 999_999), 270596);
+  });
+});
+
 describe("les erreurs explicites", () => {
   // Les appels volontairement faux passent par « as unknown as » : TypeScript
   // les refuserait, mais un fichier JSON ou un testeur peut les produire.
@@ -194,5 +233,27 @@ describe("les erreurs explicites", () => {
 
   test("mélanger autre chose qu'une liste", () => {
     assert.throws(() => alea.melanger("abc" as unknown as string[]), TypeError);
+  });
+
+  test("un choix pondéré mal formé", () => {
+    const valeurs = ["a", "b"];
+    assert.throws(() => alea.choisirPondere(valeurs, [1, -1]), {
+      name: "RangeError",
+      message: /^Aléa : .*négatif/,
+    });
+    assert.throws(() => alea.choisirPondere(valeurs, [0, 0]), {
+      name: "RangeError",
+      message: /^Aléa : .*somme/,
+    });
+    assert.throws(() => alea.choisirPondere(valeurs, [1]), {
+      name: "RangeError",
+      message: /^Aléa : .*longueur/,
+    });
+    assert.throws(() => alea.choisirPondere([], []), RangeError);
+    assert.throws(() => alea.choisirPondere(valeurs, [1, Number.NaN]), RangeError);
+    assert.throws(() => alea.choisirPondere(valeurs, [1, Number.POSITIVE_INFINITY]), RangeError);
+    assert.throws(() => alea.choisirPondere(valeurs, [1, "2" as unknown as number]), TypeError);
+    assert.throws(() => alea.choisirPondere("ab" as unknown as string[], [1, 1]), TypeError);
+    assert.throws(() => alea.choisirPondere(valeurs, null as unknown as number[]), TypeError);
   });
 });
