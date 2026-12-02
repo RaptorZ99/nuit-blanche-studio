@@ -37,6 +37,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { creerChercheurDePseudo } from "../src/brique1-recherche/index.ts";
+import { distanceLevenshtein } from "../src/brique1-recherche/levenshtein.ts";
 import {
   type Compte,
   LONGUEUR_MAX_SAISIE,
@@ -595,5 +596,115 @@ describe("brique 1, comptes mal formés", () => {
     // (TypeError) : c'est l'indice 1 qui doit être signalé.
     const comptes = [valide, { id: -1, pseudo: "Pakoto" }, null] as unknown as Compte[];
     assert.throws(() => creerChercheurDePseudo(comptes), { name: "RangeError", message: debut });
+  });
+});
+
+// =============================================================================
+// La distance sur des mots longs, et les champs lus une seule fois (issue #24)
+// =============================================================================
+
+describe("brique 1, distanceLevenshtein sur des mots de n'importe quelle longueur", () => {
+  /**
+   * Vérifie que la distance de `a` à `b` vaut `attendue`, que c'est bien un
+   * entier (jamais undefined), et qu'elle est la même dans les deux sens : on
+   * passe de `a` à `b` en défaisant à l'envers les opérations qui mènent de
+   * `b` à `a` (un ajout devient un retrait, un remplacement reste un
+   * remplacement), donc la distance est symétrique.
+   */
+  function verifierDistance(a: string, b: string, attendue: number): void {
+    const aller = distanceLevenshtein(a, b);
+    const retour = distanceLevenshtein(b, a);
+    assert.ok(Number.isInteger(aller), `distance de ${a.length} à ${b.length} lettres : ${aller}`);
+    assert.ok(
+      Number.isInteger(retour),
+      `distance de ${b.length} à ${a.length} lettres : ${retour}`,
+    );
+    assert.equal(aller, attendue);
+    assert.equal(retour, attendue);
+  }
+
+  // « a » contre 40 « x » : on remplace le a par un x, puis on ajoute les 39
+  // autres x : 40 opérations. Les longueurs diffèrent de 39 et le a n'est pas
+  // un x, donc on ne peut pas faire mieux : distance 40. C'est l'exemple de
+  // l'issue : le second mot dépasse 32 caractères.
+  test("« a » contre 40 « x » vaut 40, dans un sens comme dans l'autre", () => {
+    assert.equal(distanceLevenshtein("a", "x".repeat(40)), 40);
+    assert.equal(distanceLevenshtein("x".repeat(40), "a"), 40);
+  });
+
+  // 49 « a » puis un « b », contre 50 « a » : même longueur, une seule place
+  // différente (la dernière) : un remplacement, b -> a. Distance 1.
+  test("deux mots de 50 caractères qui diffèrent d'une lettre valent 1", () => {
+    verifierDistance(`${"a".repeat(49)}b`, "a".repeat(50), 1);
+  });
+
+  // Le mot vide contre 100 « z » : 100 ajouts, et il en faut au moins 100
+  // puisque les longueurs diffèrent de 100. Distance 100.
+  test("le mot vide contre un mot de 100 caractères vaut 100", () => {
+    verifierDistance("", "z".repeat(100), 100);
+  });
+
+  // Trois couples de longueurs très différentes, calculés à la main :
+  // - « brumelame » (9) contre « brumelame » suivi de 31 tirets bas (40) :
+  //   on garde les 9 lettres et on ajoute les 31 tirets bas ; les longueurs
+  //   diffèrent de 31 : distance 31.
+  // - « abc » (3) contre « abc » répété 20 fois (60) : on garde le premier
+  //   « abc » et on ajoute les 57 autres lettres ; les longueurs diffèrent de
+  //   57 : distance 57.
+  // - « xyz » (3) contre 64 « a » : aucune lettre commune, on remplace x, y, z
+  //   par trois a et on ajoute les 61 autres ; chacune des 64 lettres du long
+  //   mot coûte une opération (aucune ne peut être gardée) : distance 64.
+  test("la distance est la même dans les deux sens, même entre un mot court et un mot long", () => {
+    verifierDistance("brumelame", `brumelame${"_".repeat(31)}`, 31);
+    verifierDistance("abc", "abc".repeat(20), 57);
+    verifierDistance("xyz", "a".repeat(64), 64);
+  });
+
+  // Les rangées de travail sont partagées entre deux appels : un calcul sur un
+  // mot de 100 caractères ne doit rien laisser qui fausse le suivant. On refait
+  // juste après deux distances de l'instance de référence : zehpyr_42 ->
+  // zephyr_42 vaut 2 (deux remplacements), kraken -> xx_kraken_xx vaut 6 (six
+  // ajouts) ; et la recherche « Brumlame » rend toujours Brumelame à 1.
+  test("après un mot de 100 caractères, un mot court donne encore le bon résultat", () => {
+    distanceLevenshtein("a", "x".repeat(100));
+    distanceLevenshtein("x".repeat(100), "a");
+    assert.equal(distanceLevenshtein("zehpyr_42", "zephyr_42"), 2);
+    assert.equal(distanceLevenshtein("kraken", "xx_kraken_xx"), 6);
+    const chercheur = creerChercheurDePseudo(COMPTES);
+    assert.deepEqual(chercheur.chercher("Brumlame")[0], attendu("Brumelame", 1));
+  });
+});
+
+describe("brique 1, chaque champ d'un compte est lu une seule fois", () => {
+  // Un compte dont le pseudo est un accesseur : il rend « Ondine » à la
+  // première lecture, puis 42. La brique doit lire le champ une fois, vérifier
+  // cette valeur et la garder : la fabrique ne plante pas (surtout pas avec une
+  // erreur sans le préfixe « Brique 1 : ») et le chercheur retrouve Ondine.
+  test("un pseudo qui change entre deux lectures : la valeur vérifiée est gardée", () => {
+    let lectures = 0;
+    const compte = {
+      id: 9,
+      get pseudo(): unknown {
+        lectures++;
+        return lectures === 1 ? "Ondine" : 42;
+      },
+    } as unknown as Compte;
+    const chercheur = creerChercheurDePseudo([compte]);
+    assert.deepEqual(chercheur.chercher("Ondine"), [{ id: 9, pseudo: "Ondine", distance: 0 }]);
+  });
+
+  // Même chose pour l'identifiant : 9 à la première lecture, puis -1. La
+  // proposition doit porter l'identifiant vérifié, 9.
+  test("un identifiant qui change entre deux lectures : la valeur vérifiée est gardée", () => {
+    let lectures = 0;
+    const compte = {
+      get id(): unknown {
+        lectures++;
+        return lectures === 1 ? 9 : -1;
+      },
+      pseudo: "Ondine",
+    } as unknown as Compte;
+    const chercheur = creerChercheurDePseudo([compte]);
+    assert.deepEqual(chercheur.chercher("Ondine"), [{ id: 9, pseudo: "Ondine", distance: 0 }]);
   });
 });

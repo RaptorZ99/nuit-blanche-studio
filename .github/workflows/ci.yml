@@ -71,3 +71,24 @@ jobs:
           ./gitleaks git --redact --verbose --exit-code 1 .
       - name: Dépendances vulnérables
         run: npm audit --audit-level=high
+
+  # Protège la reproductibilité : sur une machine neuve, la graine 2026 donne les mêmes fichiers que sur nos postes, et la commande unique va de la génération aux CSV.
+  commande-unique:
+    name: commande-unique
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generer -- 2026 petite
+      # Empreintes fabriquées sur macOS, revérifiées ici sous Linux : même graine, mêmes fichiers.
+      - run: sha256sum --check bench/empreintes/petite-2026.sha256
+      # Les temps mesurés ici ne sont pas des mesures (machine partagée, inconnue) : ils ne servent à aucune décision. Seul le code de sortie 0 compte.
+      - run: npm run tout -- petite
+      # La commande a régénéré les données : la seconde génération doit donner les mêmes empreintes que la première.
+      - run: sha256sum --check bench/empreintes/petite-2026.sha256
