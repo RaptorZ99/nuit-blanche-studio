@@ -35,6 +35,8 @@ Pourquoi ce seuil de couverture : notre code est fait de fonctions pures, sans e
 
 La couverture de Node ne compte que les fichiers chargés pendant les tests. Pour qu'un fichier sans test fasse quand même baisser le chiffre, `tests/depot.test.ts` importe chaque fichier `.ts` de `src/` et de `bench/`.
 
+Les tests passent par Node seul, sans `tsx` : Node 24 retire lui-même les types, sans rien déplacer, donc la couverture compte les vraies lignes du `.ts` (avec `tsx`, elle comptait des commentaires ou numérotait le code transpilé). `erasableSyntaxOnly`, dans `tsconfig.json`, refuse la syntaxe que Node ne sait pas retirer (énumérations, propriétés de paramètre) ; `tsx` reste pour les scripts `generer`, `bench` et `tout`.
+
 ## Validation gate (avant fusion)
 
 Un agent relecteur, différent de l'agent auteur, relit la pull request. Il vérifie que le travail suit le cadrage (`CAHIER_DES_CHARGES.md`, `FICHE_DE_CADRAGE.md`, `BACKLOG.md`) et la définition de fini, puis il écrit son verdict dans la pull request.
