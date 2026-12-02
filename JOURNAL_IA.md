@@ -9,7 +9,7 @@ Le 29 novembre 2026, M. Stoppini nous a autorisés à travailler avec l'IA sur t
 - Rejeté : une appli de randonnée (moins proche de nous) et une radio d'ambiance (le réseau des titres aurait été une brique plaquée).
 - Une erreur de l'IA trouvée : sa première carte de prototype n'avait que 1 à 4 % de cases infranchissables, ce qui rendait les chemins trop faciles ; corrigée à environ un tiers.
 
-Le 2 décembre 2026 (séance J7), un orchestrateur (Claude Fable 5.2) a piloté des agents Claude Opus 5.5 depuis la session de Louis. Pour chaque issue : un agent écrit les tests, un autre le code, un troisième relit. Les exports sont dans `conversations-ia/2026-12-02-J7/`, un dossier par issue.
+Le 2 décembre 2026 (séance J7), un orchestrateur (Claude Fable 5.2) a piloté des agents Claude Opus 5.5 depuis la session de Louis. Pour les briques, les générateurs, le harness et la boucle des tours, trois agents : un écrit les tests, un autre le code, un troisième relit. Pour le socle, le contrat et la clôture, deux agents : un auteur et un relecteur. Les exports sont dans `conversations-ia/2026-12-02-J7/`, un dossier par issue.
 
 ## Brique 1 - retrouver un joueur
 
