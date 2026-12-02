@@ -15,6 +15,16 @@ Elle génère les données de l'échelle avec la graine 2026, lance les tests de
 
 Cette commande s'écrit au fil des sprints (voir `BACKLOG.md`) ; cette section dira quand elle est complète.
 
+## Vérifier le dépôt
+
+```
+npm ci
+npm test
+npm run verifier
+```
+
+`npm test` lance les tests de `tests/` avec la couverture ; `npm run verifier` enchaîne le lint, les types et les tests, comme la CI. Les règles de contribution sont dans `CONTRIBUTING.md`.
+
 ## La machine
 
 Apple M2 Pro, 16 Go de mémoire, macOS 26 (Darwin 25.6.0), Node v24.22.1, sur secteur pendant les mesures.
