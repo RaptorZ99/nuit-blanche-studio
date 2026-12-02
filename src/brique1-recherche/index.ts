@@ -1,14 +1,15 @@
 // Brique 1 : retrouver un joueur par son pseudo. Responsable : Louis Scarfone.
 //
-// Vide pour l'instant : l'issue #3 écrit l'instance de référence, puis
-// l'approche A (distance de Levenshtein en force brute). Ce qu'elle reçoit et
-// rend est fixé par CreerChercheurDePseudo dans src/contrat.ts.
+// Ce fichier choisit l'approche branchée dans le serveur, sous le nom que le
+// contrat attend. Aujourd'hui : l'approche A, la distance de Levenshtein en
+// force brute (levenshtein.ts). L'index de trigrammes et pg_trgm viendront dans
+// leurs propres fichiers ; changer d'approche, c'est changer la ligne ci-dessous.
 
-import { aImplementer } from "../a-implementer.ts";
 import type { CreerChercheurDePseudo } from "../contrat.ts";
+import { creerChercheurLevenshtein } from "./levenshtein.ts";
 
 /**
  * Fabrique de la brique 1 : reçoit les comptes une fois et rend l'objet qui
  * cherche une saisie. Voir CreerChercheurDePseudo dans le contrat.
  */
-export const creerChercheurDePseudo: CreerChercheurDePseudo = aImplementer("Brique 1", 3);
+export const creerChercheurDePseudo: CreerChercheurDePseudo = creerChercheurLevenshtein;
