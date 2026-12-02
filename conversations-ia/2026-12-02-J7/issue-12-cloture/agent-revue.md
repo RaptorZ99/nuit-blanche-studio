@@ -615,7 +615,7 @@ Résultat :
 ### Outil : Bash
 
 ```bash
-cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia" && tail -5 <tmp-session>/scratchpad/verifier-12.log; grep -E "^# (tests|pass|fail)|^ℹ (tests|pass|fail)|all files" <tmp-session>/scratchpad/verifier-12.log; echo ===; grep -rnoiE "~|[nom affiché]|session_[A-Za-z0-9]+|claude\.ai/code|\.claude/projects|fc88b5d0[-0-9a-f]*|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" . | awk -F: '{print $1": "$NF}' | sort | uniq -c | sort -rn | head -20; echo ===; grep -rn "claude-502" . | head -5 | cut -c1-300
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia" && tail -5 <tmp-session>/scratchpad/verifier-12.log; grep -E "^# (tests|pass|fail)|^ℹ (tests|pass|fail)|all files" <tmp-session>/scratchpad/verifier-12.log; echo ===; grep -rnoiE "~|[nom affiché]|session_[A-Za-z0-9]+|claude\.ai/code|\.claude/projects|<identifiant>[-0-9a-f]*|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" . | awk -F: '{print $1": "$NF}' | sort | uniq -c | sort -rn | head -20; echo ===; grep -rn "claude-502" . | head -5 | cut -c1-300
 ```
 
 Résultat :
@@ -715,7 +715,7 @@ issue-03-brique1-recherche/agent-code.md:97:assignees:	RaptorZ99 ([nom affiché]
 ### Outil : Bash
 
 ```bash
-cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia/2026-12-02-J7" && grep -rnoiE "[autre projet]|[autre projet]|[autre projet]|[autre projet]|jira|[autre projet]|[autre projet]|neon-|render-|gitlab|unity|efrei-logistique|password|mot de passe|secret|token|jeton|ghp_|github_pat|sk-ant" . | awk -F: '{print $1": "tolower($NF)}' | sort | uniq -c | sort -rn | head -40
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia/2026-12-02-J7" && grep -rnoiE "[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|unity|efrei-logistique|password|mot de passe|secret|token|jeton|ghp_|github_pat|sk-ant" . | awk -F: '{print $1": "tolower($NF)}' | sort | uniq -c | sort -rn | head -40
 ```
 
 Résultat :
@@ -1259,7 +1259,7 @@ Résultat :
 ### Outil : Bash
 
 ```bash
-cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && grep -n "32 caractères se compte\|Issue #12, A\|Chaque ticket porte\|Approche A de chaque\|L'approche A de chaque\|Issue #24, PR #32\|Issue #25\. " BACKLOG.md | cut -c1-120; grep -n "^| 11 \|^| 12 \|16h43\|^| 15h40\|^| 15h39\|^| 16h06\|^| 16h07" docs/pilotage.md | cut -c1-80; grep -n "Pour chaque issue : un agent" JOURNAL_IA.md | cut -c1-80; grep -n "relecteur18\|e76273df" conversations-ia/2026-12-02-J7/00-orchestrateur.md | head -3 | cut -c1-60
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && grep -n "32 caractères se compte\|Issue #12, A\|Chaque ticket porte\|Approche A de chaque\|L'approche A de chaque\|Issue #24, PR #32\|Issue #25\. " BACKLOG.md | cut -c1-120; grep -n "^| 11 \|^| 12 \|16h43\|^| 15h40\|^| 15h39\|^| 16h06\|^| 16h07" docs/pilotage.md | cut -c1-80; grep -n "Pour chaque issue : un agent" JOURNAL_IA.md | cut -c1-80; grep -n "relecteur18\|<identifiant>" conversations-ia/2026-12-02-J7/00-orchestrateur.md | head -3 | cut -c1-60
 ```
 
 Résultat :
@@ -1446,7 +1446,7 @@ Rel
 - **Exports déjà publics sur `main`** :
   - Le nom d'utilisateur macOS `~` apparaît dans des sorties `ls -la` : `issue-01-socle/agent-auteur.md` lignes 93-95, `issue-01-socle/agent-revue.md`, `issue-02-contrat/agent-auteur.md`, `issue-10-harness/agent-code.md` lignes 293-294.
   - Le nom affiché du compte RaptorZ99, `[nom affiché]`, apparaît dans des sorties `gh`. C'est un compte de l'équipe et ce nom est déjà public sur GitHub, donc risque faible.
-  - Des identifiants de session (`fc88b5d0-…`, `e76273df-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Rien de secret, mais à masquer dans une issue à part.
+  - Des identifiants de session (`<identifiant>-…`, `<identifiant>-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Rien de secret, mais à masquer dans une issue à part.
 - **Filtre du test** : `/\/agent-/` suppose des chemins avec `/`. Sous Windows, il ne trouverait aucun export d'agent, et le test passerait quand même grâce à l'export de l'orchestrateur.
 
 ## Ce qui est juste
@@ -1465,3 +1465,472 @@ Rel
 - Je n'ai pas lu en entier les 8 351 lignes de l'export de l'orchestrateur : les données privées ont été cherchées par motifs.
 
 Le texte du verdict est aussi dans `<tmp-session>/scratchpad/verdict-pr33.md`. Je n'ai modifié aucun fichier suivi, rien commité et rien poussé.
+
+## Message reçu (15:52:13 UTC)
+
+The coordinator sent a message while you were working:
+Seconde relecture de la PR #33 (clôture) : les corrections sont poussées, dis-moi si tes trois points bloquants sont levés. Vise 4 minutes : c'est la dernière fusion de la séance. Le dernier commit de la branche avait été réécrit puis la branche a avancé : dans le worktree, fais `git fetch origin && git status` ; il est déjà sur `522827f`, n'y change rien. Le diff depuis ta première relecture : les commits `6e2aaa3`, `8edf32c`, `00d4831`, la fusion de `main`, et `522827f`.
+
+1. **La donnée privée** : le masquage des exports couvre maintenant les noms des autres projets et des autres comptes de la machine, les identifiants de session, le nom d'utilisateur et le nom affiché du compte. Tous les exports de la séance ont été régénérés avec ce masquage (43 fichiers), y compris ceux qui étaient déjà sur `main`, et le commit qui portait la fuite a été réécrit sur la branche. Refais ta recherche par motifs sur tout `conversations-ia/` et sur `docs/` : reste-t-il quelque chose ? Si oui, ne le recopie pas dans ton verdict public ; donne-moi le fichier, la ligne et le mot dans ta réponse. Les quatre correspondances du motif des jetons dans `00-orchestrateur.md` sont le texte de mes propres expressions régulières, pas des jetons : confirme-le.
+2. **`BACKLOG.md`** : le point déjà fait est retiré, la ligne 5 est corrigée, les issues #12, #24 et #25 portent leur pull request et leur approbateur, le ticket « approche A » dit qu'il est fait.
+3. **Les exports de l'issue #12** sont là (`issue-12-cloture/agent-auteur.md` et `agent-revue.md`), ainsi que ceux des issues #11 et #24 venus de `main`. Le tien s'arrête à ta première relecture : je le régénère après ta réponse, dans un dernier commit qui ne touchera que des exports.
+
+Aussi corrigé : `JOURNAL_IA.md` (qui a travaillé sur quoi), `docs/pilotage.md` (heures et ordre du fil, PR #33, fin de séance), `tests/depot.test.ts` (tous les `.md` sauf `LISEZ-MOI.md` et `briefs/`, sans dépendre du séparateur de chemin). `npm run verifier` : 437 tests verts.
+
+Vérifie aussi que `LISEZ-MOI.md` correspond maintenant aux dossiers présents, et que les états écrits dans `BACKLOG.md` et `docs/pilotage.md` sont vrais à cet instant sur GitHub (issues #1 à #11, #24 et #25 fermées ; #12 se ferme à la fusion de cette pull request ; #26 à #31 ouvertes). Publie ton second verdict dans la PR #33, même format, et rends-moi le verdict avec ce qui reste. Aucune modification de fichier suivi.
+
+Address this before completing your current task.
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && git fetch -q origin && git status | head -3 && git log --oneline -7 && git rev-parse HEAD origin/docs/12-cloture-j7 && cd conversations-ia && echo ===LEAKS && grep -rnoiE "[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|~|[nom affiché]|claude-502|<identifiant>|<identifiant>|session_[A-Za-z0-9]{6,}|claude\.ai/code|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|~/home/[a-z]" . ../docs | awk -F: '{print $1":"$2": "$NF}' | head -30; echo ===MAILS; grep -rnoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" . ../docs | grep -vi noreply | head; echo ===GITLEAKS; gitleaks detect --no-git --source . --no-banner --redact 2>&1 | tail -2
+```
+
+Résultat :
+
+```
+On branch docs/12-cloture-j7
+Your branch is up to date with 'origin/docs/12-cloture-j7'.
+
+522827f docs(conversations): exports de toute la séance régénérés avec un masquage renforcé, fil du pilotage
+3dbc408 Merge remote-tracking branch 'origin/main' into docs/12-cloture-j7
+00d4831 test(depot): l'en-tête se vérifie sur tous les exports, consignes exceptées
+8edf32c docs(journal): les agents de chaque issue, tels qu'ils ont été
+6e2aaa3 docs(backlog): corrections de la relecture de la PR 33
+7cf3a71 docs(pilotage): journal de pilotage, consignes des agents, export de l'orchestrateur et de la revue finale
+9ce2c48 Fusion de la PR #23 : boucle des tours et commande unique de bout en bout (#11)
+522827f3a81bc1803a12ba2d64003808e8097eb0
+522827f3a81bc1803a12ba2d64003808e8097eb0
+===LEAKS
+2026-12-02-J7/issue-12-cloture/agent-revue.md:610: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:611: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:612: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:618: <identifiant>
+2026-12-02-J7/issue-12-cloture/agent-revue.md:618: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:656: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:657: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:658: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:659: claude-502
+2026-12-02-J7/issue-12-cloture/agent-revue.md:718: [autre projet]
+2026-12-02-J7/issue-12-cloture/agent-revue.md:718: [autre projet]
+2026-12-02-J7/issue-12-cloture/agent-revue.md:718: [autre projet]
+2026-12-02-J7/issue-12-cloture/agent-revue.md:718: [autre projet]
+2026-12-02-J7/issue-12-cloture/agent-revue.md:1153: claude.ai/code
+2026-12-02-J7/issue-12-cloture/agent-revue.md:1262: <identifiant>
+2026-12-02-J7/issue-12-cloture/agent-revue.md:1449: <identifiant>
+2026-12-02-J7/issue-12-cloture/agent-revue.md:1449: <identifiant>
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:445: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:445: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:548: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:656: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:700: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:857: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:857: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:892: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:912: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:991: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:997: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:1008: claude-502
+2026-12-02-J7/issue-24-brique1-distance/agent-revue.md:1046: claude-502
+===MAILS
+2026-12-02-J7/issue-12-cloture/agent-revue.md:607:equipe@exemple.org
+2026-12-02-J7/issue-12-cloture/agent-revue.md:608:equipe@exemple.org
+2026-12-02-J7/issue-12-cloture/agent-revue.md:1355:e
+[… 462 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia" && grep -rnoiE "[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|~|[nom affiché]|claude-502|<identifiant>|<identifiant>|session_[A-Za-z0-9]{6,}|claude\.ai/code|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|~/home/[a-z]" . ../docs | awk -F: '{print $1": "tolower($NF)}' | sort | uniq -c; echo; for l in 610 618 718 1153 1262 1449; do echo "--$l"; sed -n "${l}p" 2026-12-02-J7/issue-12-cloture/agent-revue.md | cut -c1-260; done; echo "--24:445"; sed -n 445p 2026-12-02-J7/issue-24-brique1-distance/agent-revue.md | cut -c1-200
+```
+
+Résultat :
+
+```
+  15 2026-12-02-J7/00-orchestrateur.md: claude-502
+   1 2026-12-02-J7/00-orchestrateur.md: <identifiant>
+   1 2026-12-02-J7/00-orchestrateur.md: <identifiant>
+   1 2026-12-02-J7/00-orchestrateur.md: [autre projet]
+   1 2026-12-02-J7/00-orchestrateur.md: [autre projet]
+   4 2026-12-02-J7/hors-issue/agent-explorateur-prototypes.md: claude-502
+   1 2026-12-02-J7/hors-issue/agent-explorateur-prototypes.md: <identifiant>
+   1 2026-12-02-J7/hors-issue/agent-explorateur-prototypes.md: <identifiant>
+  22 2026-12-02-J7/issue-03-brique1-recherche/agent-revue.md: claude-502
+   1 2026-12-02-J7/issue-11-boucle-des-tours/agent-revue.md: claude.ai/code
+   8 2026-12-02-J7/issue-12-cloture/agent-revue.md: claude-502
+   1 2026-12-02-J7/issue-12-cloture/agent-revue.md: claude.ai/code
+   2 2026-12-02-J7/issue-12-cloture/agent-revue.md: <identifiant>
+   2 2026-12-02-J7/issue-12-cloture/agent-revue.md: <identifiant>
+   1 2026-12-02-J7/issue-12-cloture/agent-revue.md: [autre projet]
+   1 2026-12-02-J7/issue-12-cloture/agent-revue.md: [autre projet]
+   1 2026-12-02-J7/issue-12-cloture/agent-revue.md: [autre projet]
+   1 2026-12-02-J7/issue-12-cloture/agent-revue.md: [autre projet]
+  22 2026-12-02-J7/issue-24-brique1-distance/agent-revue.md: claude-502
+
+--610
+  13 2026-12-02-J7/issue-03-brique1-recherche/agent-revue.md:claude-502
+--618
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia" && tail -5 <tmp-session>/scratchpad/verifier-12.log; grep -E "^# (tests|pass|fail)|^ℹ (tests|pass|fail)|all files" <tmp-session>/scratchpad/verifier-12.log; echo ===; grep -rnoiE "~|[
+--718
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia/2026-12-02-J7" && grep -rnoiE "[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|unity|efrei-logistique|password|mot d
+--1153
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && git log --format='%h %an | %(trailers:only,unfold)' origin/main..HEAD | tr '\n' ' ' ; echo; git log origin/main..HEAD --format=%B | grep -ciE "claude-session|claude.ai/code"; git checkout -q 893a5c
+--1262
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && grep -n "32 caractères se compte\|Issue #12, A\|Chaque ticket porte\|Approche A de chaque\|L'approche A de chaque\|Issue #24, PR #32\|Issue #25\. " BACKLOG.md | cut -c1-120; grep -n "^| 11 \|^| 12 
+--1449
+  - Des identifiants de session (`<identifiant>-…`, `<identifiant>-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Rien de secret, mais à masquer dans une issue à part.
+--24:445
+mkdir -p /private/tmp/claude-502/relecteur18 && cd /private/tmp/claude-502/relecteur18 && cat > ref.mjs <<'EOF'
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia/2026-12-02-J7" && grep -noiE ".{0,80}(<identifiant>|<identifiant>|[autre projet]|[autre projet]).{0,60}" 00-orchestrateur.md hors-issue/agent-explorateur-prototypes.md | cut -c1-260; echo ===; grep -noiE ".{0,100}claude\.ai/code.{0,80}" issue-11-boucle-des-tours/agent-revue.md; echo ===TOKENS; grep -noiE ".{0,60}(ghp_|github_pat|gho_|sk-ant|token: |GH_TOKEN=).{0,60}" 00-orchestrateur.md | cut -c1-220 | head -12
+```
+
+Résultat :
+
+```
+ugrep: error: error at position 110
+[autre projet]|[autre projet])(?:[^\n\x80-\xbf][\x80-\xbf]*){0,60}
+                     exceeds complexity limits___/
+
+
+===
+ugrep: error: error at position 93
+[^\n\x80-\xbf][\x80-\xbf]*){0,80}
+    exceeds complexity limits___/
+
+
+===TOKENS
+ugrep: error: error at position 124
+\xbf][\x80-\xbf]*){0,60}
+                        \___exceeds complexity limits
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12/conversations-ia/2026-12-02-J7" && for p in <identifiant> <identifiant> [autre projet] [autre projet]; do grep -niF -- "$p" 00-orchestrateur.md hors-issue/agent-explorateur-prototypes.md | while IFS= read -r line; do f=${line%%:*}; rest=${line#*:}; n=${rest%%:*}; txt=${rest#*:}; i=$(printf '%s' "$txt" | awk -v p="$p" '{print index(tolower($0),p)}'); echo "$f:$n [$p] ...$(printf '%s' "$txt" | cut -c$(( i>80 ? i-80 : 1 ))-$(( i+70 )))"; done; done; echo ===; grep -niF "claude.ai/code" issue-11-boucle-des-tours/agent-revue.md | cut -c1-300; echo ===TOKENS; grep -niE "ghp_|github_pat|gho_|sk-ant|GH_TOKEN=" 00-orchestrateur.md | cut -c1-250 | head
+```
+
+Résultat :
+
+```
+hors-issue/agent-explorateur-prototypes.md:950 [<identifiant>] ...-comparative/`, la session `<identifiant>` contient tous les mots-clés. La session `<identifiant>` est celle d'aujourd'hui, je ne l'ai pas fouillée.
+00-orchestrateur.md:8769 [<identifiant>] ...  - Des identifiants de session (`<identifiant>-…`, `<identifiant>-…`) apparaissent dans `00-orchestrateur.md` et `
+hors-issue/agent-explorateur-prototypes.md:950 [<identifiant>] ...ranscriptions** : dans `.../projects/...-Algorithmie-comparative/`, la session `<identifiant>` contient tous les mots-clés. La session `<identifiant>` est celle 
+00-orchestrateur.md:8769 [<identifiant>] ...  - Des identifiants de session (`<identifiant>-…`, `<identifiant>-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Ri
+00-orchestrateur.md:8804 [[autre projet]] ...         '    (re.compile(r"(?i)(?:[autre projet]|[autre projet])?(?:[autre projet]|[autre projet])|[autre projet]|[autre 
+00-orchestrateur.md:8804 [[autre projet]] ...         '    (re.compile(r"(?i)(?:[autre projet]|[autre projet])?(?:[autre projet]|[autre projet])|[autre projet]|[autre projet
+===
+1641:cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-11" && git log --format=%B origin/main..HEAD | grep -ic "claude-session\|claude.ai/code" ; git log --format=%B origin/main..HEAD | grep -c "Co-Authored-By: Claude Opus 5.5"; git ls-files bench/resultats | head; grep -c "^\s*test(" tests/se
+===TOKENS
+660:cd "<cours>/nuit-blanche-studio" && export GH_TOKEN="$(gh auth token --user RaptorZ99 2>/dev/null)" && [ -n "$GH_TOKEN" ] && gh repo view RaptorZ99/nuit-blanche-studio --json name,visibility,defaultBranchRef,hasIssuesEnabled,viewerPermission 2>&1
+1646:cd "<cours>/nuit-blanche-studio" && date "+%A %d %B %Y, %H:%M" && echo "--- node ---" && node --version && npm --version && echo "--- historique ---" && git log --format='%h | %ad | %an | %s' --date=format:'%d/%m %H:%M' && echo "--- distant ---"
+2722:    (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_\-]{20,})"), "[jeton masqué]"),
+9013:    "jetons": r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|sk-ant-",
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && grep -rnoE "gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{20,}" conversations-ia docs | head; echo "valeurs réelles: $?"; grep -noE "GH_TOKEN=[^ ]{0,40}" conversations-ia/2026-12-02-J7/00-orchestrateur.md | sort | uniq -c; grep -cE "gh\[pousr\]_|github_pat_|sk-ant-" conversations-ia/2026-12-02-J7/00-orchestrateur.md; grep -nE "gh\[pousr\]_|github_pat_|sk-ant-" conversations-ia/2026-12-02-J7/00-orchestrateur.md | cut -c1-120
+```
+
+Résultat :
+
+```
+valeurs réelles: 0
+   2 1646:GH_TOKEN="$(gh
+   1 660:GH_TOKEN="$(gh
+3
+2722:    (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_\-]{20,})"), "[jet
+7529:grep -cE "[A-Za-z0-9._%+-]+@(gmail|[domaine masqué]|outlook|hotmail|yahoo|efrei)\." "$SP/exports/essai/00-orchestra
+9013:    "jetons": r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|sk-ant-",
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && git diff 242adff 522827f --stat -- . ':!conversations-ia' ; git diff 7cf3a71 522827f -- BACKLOG.md JOURNAL_IA.md | grep -E "^[-+]" | cut -c1-400; grep -n "32 caractères" BACKLOG.md
+```
+
+Résultat :
+
+```
+ .github/workflows/ci.yml             |  21 +
+ BACKLOG.md                           |  12 +-
+ JOURNAL_IA.md                        |   2 +-
+ README.md                            |  27 +-
+ bench/empreintes/petite-2026.sha256  |   8 +
+ bench/tout.ts                        | 351 +++++++++++--
+ docs/pilotage.md                     |  24 +-
+ src/a-implementer.ts                 |  29 --
+ src/brique1-recherche/levenshtein.ts |  57 +-
+ src/serveur/bilan.ts                 | 179 +++++++
+ src/serveur/boucle.ts                | 304 +++++++++++
+ src/serveur/chargement.ts            | 479 +++++++++++++++++
+ src/serveur/index.ts                 |  27 +-
+ tests/a-implementer.test.ts          |  40 --
+ tests/bilan.test.ts                  | 332 ++++++++++++
+ tests/brique1.test.ts                | 111 ++++
+ tests/depot.test.ts                  |  40 +-
+ tests/generer.test.ts                |  23 +-
+ tests/serveur.test.ts                | 977 +++++++++++++++++++++++++++++++++++
+ tests/tout.test.ts                   | 354 ++++++++++---
+ 20 files changed, 3123 insertions(+), 274 deletions(-)
+--- a/BACKLOG.md
++++ b/BACKLOG.md
+-Une pull request fusionnée n'est pas un ticket fini (`CONTRIBUTING.md`, « Fusion ») : le ticket ne se coche que lorsque son responsable sait expliquer chaque fonction sans l'IA et que l'approbateur (le A du RACI) l'a relu. Le 2 décembre au soir, aucun ticket n'a encore été expliqué : aucun n'est coché. Chaque ticket porte son issue, sa pull request, son approbateur et son état réel.
++Une pull request fusionnée n'est pas un ticket fini (`CONTRIBUTING.md`, « Fusion ») : le ticket ne se coche que lorsque son responsable sait expliquer chaque fonction sans l'IA et que l'approbateur (le A du RACI) l'a relu. Le 2 décembre au soir, aucun ticket n'a encore été expliqué : aucun n'est coché. Chaque ticket du sprint 1 porte son issue, sa pull request, son approbateur et son état réel.
+-- [ ] La clôture de la séance : backlog, journal IA, exports des conversations (toutes, Louis). Issue #12, A : Maxime. Fusionné en dernier, à expliquer.
+-- [ ] Revue finale, brique 1 : `distanceLevenshtein`, exportée, rend `undefined` sans erreur quand son second mot dépasse 32 caractères ; un champ de compte est lu deux fois (Louis). Issue #24, PR #32. Corrigée aujourd'hui (PR #32), à expliquer.
+-- [ ] Revue finale, README : « objets de 0,1 à 35 kg » alors que l'enclume du cas limite pèse 60 kg (Maxime). Issue #25. Corrigée aujourd'hui (PR #23), à expliquer.
++- [ ] La clôture de la séance : backlog, journal IA, exports des conversations (toutes, Louis). Issue #12, PR #33, A : Maxime. Fusionnée en dernier, à expliquer.
++- [ ] Revue finale, brique 1 : `distanceLevenshtein`, exportée, rend `undefined` sans erreur quand son second mot dépasse 32 caractères ; un champ de compte est lu deux fois (Louis). Issue #24, PR #32, A : Alexandre. Corrigée aujourd'hui (PR #32), à expliquer.
++- [ ] Revue finale, README : « objets de 0,1 à 35 kg » alors que l'enclume du cas limite pèse 60 
+[… 2131 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+````bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && git diff --stat origin/main...HEAD -- . ':!conversations-ia' | tail -8; git diff --name-only origin/main...HEAD -- conversations-ia | sed 's|conversations-ia/2026-12-02-J7/||' | tr '\n' ' '; echo; echo ===; ls conversations-ia/2026-12-02-J7/; sed -n '/```/,/```/p' conversations-ia/2026-12-02-J7/LISEZ-MOI.md; ls conversations-ia/2026-12-02-J7/issue-1{1,2}* conversations-ia/2026-12-02-J7/issue-24*
+````
+
+Résultat :
+
+````
+ BACKLOG.md          |  80 +++++++++++++++++++++++++-----
+ CLAUDE.md           |   1 +
+ JOURNAL_IA.md       | 106 +++++++++++++++++++++++++++++++++------
+ docs/pilotage.md    |  80 ++++++++++++++++++++++++------
+ tests/depot.test.ts | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 362 insertions(+), 44 deletions(-)
+00-orchestrateur.md LISEZ-MOI.md briefs/generateur.md briefs/matiere-cloture.md briefs/regles-communes-agents.md hors-issue/agent-explorateur-prototypes.md issue-01-socle/agent-auteur.md issue-01-socle/agent-revue.md issue-02-contrat/agent-auteur.md issue-02-contrat/agent-revue.md issue-03-brique1-recherche/agent-code.md issue-03-brique1-recherche/agent-revue.md issue-03-brique1-recherche/agent-tests.md issue-04-brique2-minuteries/agent-code.md issue-04-brique2-minuteries/agent-revue.md issue-04-brique2-minuteries/agent-tests.md issue-05-brique3-chemins/agent-code.md issue-05-brique3-chemins/agent-revue.md issue-05-brique3-chemins/agent-tests.md issue-06-brique4-transfert/agent-code.md issue-06-brique4-transfert/agent-revue.md issue-06-brique4-transfert/agent-tests.md issue-07-generateur-briques1-2/agent-code.md issue-07-generateur-briques1-2/agent-revue.md issue-07-generateur-briques1-2/agent-tests.md issue-08-generateur-brique3/agent-code.md issue-08-generateur-brique3/agent-revue.md issue-08-generateur-brique3/agent-tests.md issue-09-generateur-brique4/agent-code.md issue-09-generateur-brique4/agent-revue.md issue-09-generateur-brique4/agent-tests.md issue-10-harness/agent-code.md issue-10-harness/agent-revue.md issue-10-harness/agent-tests.md issue-11-boucle-des-tours/agent-code.md issue-11-boucle-des-tours/agent-revue.md issue-11-boucle-des-tours/agent-tests.md issue-12-cloture/agent-auteur.md issue-12-cloture/agent-revue.md issue-24-brique1-distance/agent-code.md issue-24-brique1-distance/agent-revue.md issue-24-brique1-distance/agent-tests.md revue-finale/agent-testeur.md 
+===
+00-orchestrateur.md
+briefs
+hors-issue
+issue-01-socle
+issue-02-contrat
+issue-03-brique1-recherche
+issue-04-brique2-minuteries
+issue-05-brique3-chemins
+issue-06-brique4-transfert
+issue-07-generateur-briques1-2
+issue-08-generateur-brique3
+issue-09-generateur-brique4
+issue-10-harness
+issue-11-boucle-des-tours
+issue-12-cloture
+issue-24-brique1-distance
+LISEZ-MOI.md
+revue-finale
+```
+2026-12-02-J7/
+├── 00-orchestrateur.md          la session qui pilote
+├── briefs/                      les consignes communes données aux agents
+├── hors-issue/                  la recherche des prototypes du 29 novembre
+├── issue-01-socle/              agent-auteur, agent-revue
+├── issue-02-contrat/            agent-auteur, agent-revue
+├── issue-03-brique1-recherche/  agent-tests, agent-code, agent-revue
+├── issue-04-brique2-minuteries/
+├── issue-05-brique3-chemins/
+├── issue-06-brique4-transfert/
+├── issue-07-generateur-briques1-2/
+├── issue-08-generateur-brique3/
+├── issue-09-generateur-brique4/
+├── issue-10-harness/
+├── issue-11-boucle-des-tours/
+├── i
+[… 426 caractères coupés à l'export]
+````
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && git diff 7cf3a71 522827f -- docs/pilotage.md tests/depot.test.ts | grep -E "^[-+]" | cut -c1-330
+```
+
+Résultat :
+
+```
+--- a/docs/pilotage.md
++++ b/docs/pilotage.md
+-| 11 | Boucle des tours, commande unique | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | #23 | voir le fil de la séance |
+-| 12 | Clôture de la séance | Louis | Maxime | auteur (medium), relecteur (high) | voir le fil | voir le fil de la séance |
++| 11 | Boucle des tours, commande unique | Maxime | Alexandre | tests, code (high), relecteur (xhigh) | #23 | fusionnée, à expliquer |
++| 12 | Clôture de la séance | Louis | Maxime | auteur (medium), relecteur (high) | #33 | fusionnée en dernier, à expliquer |
+-| 15h36 | Relecture de la PR #13 : changements demandés (la protection de `main` n'existait pas encore au moment de la relecture ; règle de fusion à accorder avec la fiche §6 ; garde-fou contournable ; fichiers non importés absents de la couverture). |
+-| 15h40 | Corrections de l'agent auteur poussées (3 commits). La règle de fusion dit maintenant : fusionné ne veut pas dire fini, `BACKLOG.md` ne coche un ticket qu'après l'explication sans l'IA par son responsable. |
++| 15h33 | Relecture de la PR #13 : changements demandés (la protection de `main` n'existait pas encore au moment de la relecture ; règle de fusion à accorder avec la fiche §6 ; garde-fou contournable ; fichiers non importés absents de la couverture). |
++| 15h36 | Corrections de l'agent auteur poussées (3 commits). La règle de fusion dit maintenant : fusionné ne veut pas dire fini, `BACKLOG.md` ne coche un ticket qu'après l'explication sans l'IA par son responsable. |
+-| 16h05 | Verdicts : brique 1 approuvée (90 distances recalculées) ; brique 3, changements demandés (deux messages d'erreur contraires au contrat sur des cartes mal formées extrêmes). Le relecteur montre aussi qu'avec ce modèle de coût une case n'entre jamais deux fois dans le tas : le commentaire de l'agent de code était faux.
+-| 16h10 | Harness approuvé au second passage. Tests du générateur (issues 7, 8, 9) et de la boucle (issue 11) écrits et rouges ; agents de code lancés. |
++| 16h01 | Verdicts : brique 1 approuvée (90 distances recalculées) ; brique 3, changements demandés (deux messages d'erreur contraires au contrat sur des cartes mal formées extrêmes). Le relecteur montre aussi qu'avec ce modèle de coût une case n'entre jamais deux fois dans le tas : le commentaire de l'agent de code était faux.
++| 16h03 | Harness approuvé au second passage. Tests du générateur (issues 7, 8, 9) et de la boucle (issue 11) écrits et rouges ; agents de code lancés. |
+-| 16h10 | Boucle des tours, phase 1 : l'agent de code signale un défaut de la formule de somme de contrôle donnée par l'orchestrateur (un 0 en tête ne changeait rien). Formule corrigée : `(imul(somme + 1, 31) + x) >>> 0`, écrite dans le contrat avec cinq exemples. |
++| 16h09 | Boucle des tours, phase 1 : l'agent de code signale un défaut de la formule de somme de contrôle donnée par l'orchestrateur (un 0 en tête ne changeait rien). Formule corrigée : `(imul(somme + 1, 31) + x) >>> 0`, écrite dans le contr
+[… 3926 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && gh api repos/RaptorZ99/nuit-blanche-studio/commits/242adff --jq '.sha + " " + .commit.message[0:60]' 2>&1 | head -2; git merge-base --is-ancestor 242adff HEAD && echo "242adff dans HEAD" || echo "242adff hors de HEAD"; git log --oneline --all | grep -c .; gh api repos/RaptorZ99/nuit-blanche-studio/issues/33/timeline --jq '.[] | select(.event=="head_ref_force_pushed") | .event' 2>/dev/null | head; echo ===; for i in 1 2 3 4 5 6 7 8 9 10 11 24 25 12 26 27 28 29 30 31; do printf "%s:%s " $i "$(gh issue view $i -R RaptorZ99/nuit-blanche-studio --json state --jq .state)"; done; echo; gh pr checks 33 -R RaptorZ99/nuit-blanche-studio 2>&1 | awk '{print $1,$2}'
+```
+
+Résultat :
+
+```
+242adfffcb0b7da4b41a66e7e848059802ab79dd docs(pilotage): journal de pilotage, consignes des agents, e
+242adff hors de HEAD
+124
+head_ref_force_pushed
+head_ref_force_pushed
+===
+1:CLOSED 2:CLOSED 3:CLOSED 4:CLOSED 5:CLOSED 6:CLOSED 7:CLOSED 8:CLOSED 9:CLOSED 10:CLOSED 11:CLOSED 24:CLOSED 25:CLOSED 12:OPEN 26:OPEN 27:OPEN 28:OPEN 29:OPEN 30:OPEN 31:OPEN 
+commande-unique pass
+qualite pass
+securite pass
+tests pass
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && node --test --test-reporter=dot tests/depot.test.ts 2>&1 | grep -E "^ℹ (tests|pass|fail)"; head -7 conversations-ia/2026-12-02-J7/issue-12-cloture/agent-auteur.md; git status --short | head -3
+```
+
+Résultat :
+
+```
+# Conversation IA - agent auteur (Claude Opus 5.5)
+
+- Agent : agent auteur (Claude Opus 5.5)
+- Effort : medium
+- Issue : #12 - Clôture de la séance J7 : backlog, journal IA, exports
+- Agent parent : orchestrateur (Claude Fable 5.2)
+- Date : 2026-12-02
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && node --test tests/depot.test.ts 2>&1 | tail -12
+```
+
+Résultat :
+
+```
+  ✔ le filtre lit les conversations et laisse les consignes (0.119417ms)
+  ✔ chaque export commence par son en-tête complet (12.854917ms)
+  ✔ l'export de l'orchestrateur existe (0.052084ms)
+✔ les exports de conversations de la séance J7 (13.286792ms)
+ℹ tests 16
+ℹ suites 3
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.702958
+```
+
+### Outil : Write
+
+Fichier : `<tmp-session>/scratchpad/verdict-pr33-2.md`
+
+```
+**Verdict de l'agent relecteur : APPROUVÉ**
+
+Seconde relecture, faite vers 16h55 sur `522827f`, après `git fetch` (la branche est à jour avec `origin`). Les trois points bloquants de la première relecture sont levés.
+
+## Les points bloquants
+
+| Point | État | Preuve |
+| --- | --- | --- |
+| B1. Donnée privée dans les exports | levé | J'ai relancé la recherche par motifs sur tout `conversations-ia/` et sur `docs/` : autres projets, autres comptes, nom d'utilisateur, nom affiché, identifiants de session complets, adresses e-mail, jetons. Plus aucun nom privé dans les 43 exports. `gitleaks` ne trouve aucune fuite (4,5 Mo lus). Seule adresse e-mail : `equipe@exemple.org`. Le motif des jetons ne trouve aucune valeur réelle (`gh[pousr]_…`, `github_pat_…`, `sk-ant-…`). Dans `00-orchestrateur.md`, les correspondances sont soit le texte des expressions régulières de masquage (l. 2722, 7529, 9013), soit des `GH_TOKEN="$(gh auth token …)"`, c'est-à-dire des commandes sans valeur (l. 660, 1646). Une action humaine reste à faire hors de la branche : le détail a été transmis à l'orchestrateur. |
+| B2. Un point déjà réglé encore demandé dans `BACKLOG.md` | levé | La ligne 62 ne demande plus la limite de 32 caractères, qui est déjà dans `src/contrat.ts` l. 494-497. Elle garde `CAPACITE_MAX` (aujourd'hui `15_500` écrit en dur) et le gel par `Object.freeze`, qui restent vrais à faire. |
+| B3. Les exports de l'issue #12 manquaient | levé | `issue-12-cloture/agent-auteur.md` et `agent-revue.md` sont présents et ont leur en-tête complet. `issue-11-boucle-des-tours/` et `issue-24-brique1-distance/` sont arrivés par la fusion de `main`. `LISEZ-MOI.md` correspond maintenant aux 17 entrées présentes dans le dossier. |
+
+## Les autres corrections
+
+- **`BACKLOG.md`** : la ligne 5 dit « Chaque ticket du sprint 1 porte… ». La ligne 32 porte la PR #33 et l'approbateur Maxime, la ligne 33 (#24) « A : Alexandre », la ligne 34 (#25) « A : Louis », avec la PR #23. Le ticket « approche A » dit qu'il est fait par les issues #3 à #6.
+- **États sur GitHub à 16h55** : les issues #1 à #11, #24 et #25 sont fermées ; #12 est ouverte (elle se ferme à la fusion) ; #26 à #31 sont ouvertes. C'est conforme à ce que disent `BACKLOG.md` et `docs/pilotage.md`. « Fusionnée en dernier » pour #12 décrit l'état au moment de la fusion, ce qui est acceptable puisque le texte n'entre sur `main` qu'à ce moment-là.
+- **`JOURNAL_IA.md`, ligne 12** : la phrase distingue maintenant trois agents (briques, générateurs, harness, boucle) et deux agents (socle, contrat, clôture). C'est juste.
+- **`docs/pilotage.md`** : le fil est dans l'ordre. La fusion de la PR #13 (15h39) vient après les corrections (15h36). La fusion de la PR #23 (16h44, issues 11 et 25 fermées) est notée, comme l'ouverture de la PR #33 et l'incident de 16h41. Une phrase précise l'origine des heures.
+- **`tests/depot.test.ts`** : `estUnExport` lit tous les `.md` sauf `LISEZ-MOI.md` et `briefs/`, et découpe le chemin sur `/` comme sur `\`. Le nouveau test couvre `revue-finale/relecteur.md` et `hors-issue\explorateur.md`, ce qui ferme le trou que j'avais trouvé. En local, `node --test tests/depot.test.ts` donne 16 tests sur 16. La CI est verte : `qualite`, `tests`, `securite`, `commande-unique`.
+- **Périmètre** : par rapport à `main`, la PR ne touche que `BACKLOG.md`, `CLAUDE.md`, `JOURNAL_IA.md`, `docs/pilotage.md`, `tests/depot.test.ts` et `conversations-ia/`. C'est exactement la liste des fichiers de l'issue.
+
+## À corriger si c'est rapide (non bloquant)
+
+- **Préfixes d'identifiants de session.** Les identifiants complets sont masqués, mais leurs huit premiers caractères restent à quelques endroits : `hors-issue/agent-explorateur-prototypes.md` l. 950, `00-orchestrateur.md` l. 8769, et la première version de mon export (`issue-12-cloture/agent-revue.md`). Ce n'est pas un secret. On peut ajouter les deux préfixes au masquage avant de régénérer mon export.
+
+## À reporter
+
+- Le dossier temporaire du système (`claude-` suivi d'un numéro) apparaît dans plusieurs chemins d'exports. Ce n'est pas un nom d'utilisateur.
+- Le texte des expressions régulières de masquage cite deux noms génériques d'hébergeurs (`00-orchestrateur.md` l. 8804). Risque faible.
+
+## Ce que je n'ai pas pu vérifier
+
+- La régénération de mon propre export après cette seconde relecture : elle n'est pas encore faite. Ma conversation cite les motifs de recherche en clair. Il faudra relancer la recherche par motifs sur `issue-12-cloture/agent-revue.md` une fois qu'il sera régénéré.
+- Je n'ai pas relu les 43 exports en entier : la recherche a été faite par motifs.
+
+```
+
+Résultat :
+
+```
+File created successfully at: <tmp-session>/scratchpad/verdict-pr33-2.md (file state is current in your context — no need to Read it back)
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-12" && gh pr review 33 -R RaptorZ99/nuit-blanche-studio --comment --body-file <tmp-session>/scratchpad/verdict-pr33-2.md; gh api repos/RaptorZ99/nuit-blanche-studio/pulls/33/reviews --jq '.[-1] | "\(.html_url) \(.body[0:55])"'; git status --short | head -2
+```
+
+Résultat :
+
+```
+https://github.com/RaptorZ99/nuit-blanche-studio/pull/33#pullrequestreview-6154332455 **Verdict de l'agent relecteur : APPROUVÉ**
+
+Seconde re
+```
+
+### Réponse de l'agent (15:54:31 UTC)
+
+**Second verdict : APPROUVÉ.** Il est publié sur la PR #33 : https://github.com/RaptorZ99/nuit-blanche-studio/pull/33#pullrequestreview-6154332455. Les trois points bloquants sont levés dans la branche. Mais il reste un problème hors de la branche (point 1 ci-dessous), à régler par un humain.
+
+## Les points bloquants
+
+1. **Donnée privée** : levé dans la branche (`522827f`, à jour avec `origin`).
+   - J'ai relancé la recherche par motifs sur `conversations-ia/` et `docs/` : plus aucun nom d'autre projet, d'autre compte, de nom d'utilisateur ni de nom affiché. Plus aucun identifiant de session complet. `gitleaks` ne trouve rien.
+   - **Jetons** : je confirme qu'il n'y a aucune valeur réelle. Dans `00-orchestrateur.md`, les lignes 2722, 7529 et 9013 sont le texte de tes expressions régulières. Les lignes 660 et 1646 sont des `GH_TOKEN="$(gh auth token …)"`, des commandes qui ne contiennent aucun jeton.
+   - **Ce qui reste, hors de la branche** : l'ancien commit `242adff`, celui de la fuite, est toujours public sur GitHub. L'API le sert encore (`gh api repos/RaptorZ99/nuit-blanche-studio/commits/242adff` répond), et la chronologie de la PR #33 affiche deux « force-pushed ». Réécrire la branche ne le retire pas : n'importe qui peut l'ouvrir par son SHA. Pour le faire disparaître, il faut une demande de suppression de données sensibles au support GitHub, ou que l'équipe accepte ce risque. La ligne de 16h41 dans `docs/pilotage.md` dit « commit réécrit sur la branche » : c'est vrai, mais le commit reste lisible. Dans le verdict public, je n'ai écrit que « une action humaine reste à faire hors de la branche ».
+   - **Restes mineurs, non bloquants** :
+     - les préfixes de 8 caractères des identifiants de session `<identifiant>` et `<identifiant>` : `hors-issue/agent-explorateur-prototypes.md` ligne 950, `00-orchestrateur.md` ligne 8769, et mon export `issue-12-cloture/agent-revue.md` lignes 618, 1262 et 1449 ;
+     - `[autre projet]` et `[autre projet]` dans une expression régulière : `00-orchestrateur.md` ligne 8804, et mon export ligne 718 (avec `[autre projet]` et `[autre projet]`) ;
+     - `claude-502`, le dossier temporaire, dans plusieurs chemins. C'est un numéro, pas un nom d'utilisateur.
+   - **Attention pour mon export** : mes commandes de cette seconde relecture citent en clair les mots que je cherchais (le nom d'utilisateur, le nom affiché, les noms des autres projets et services). Cette réponse les cite aussi. Après la régénération, relance la recherche par motifs sur `issue-12-cloture/agent-revue.md`, et ajoute les deux préfixes de session au masquage.
+2. **`BACKLOG.md`** : levé. La ligne 62 ne demande plus la limite de 32 caractères. La ligne 5 dit maintenant « sprint 1 ». Les issues #12 (PR #33, A : Maxime), #24 (PR #32, A : Alexandre) et #25 (PR #23, A : Louis) portent leur pull request et leur approbateur. Le ticket « approche A » dit qu'il est fait.
+3. **Exports de l'issue #12** : levé. Les fichiers `issue-12-cloture/agent-auteur.md` et `agent-revue.md` sont là, ainsi que les dossiers des issues #11 et #24. `LISEZ-MOI.md` correspond aux 17 entrées présentes.
+
+## Les autres vérifications
+
+- **États sur GitHub vers 16h55** : #1 à #11, #24 et #25 fermées ; #12 ouverte ; #26 à #31 ouvertes. C'est ce que disent `BACKLOG.md` et `docs/pilotage.md`.
+- **`docs/pilotage.md`** : le fil est dans l'ordre et note la fusion de la PR #23 à 16h44.
+- **`JOURNAL_IA.md`** : la ligne 12 est juste.
+- **`tests/depot.test.ts`** : le trou que j'avais trouvé est fermé. Le test du filtre couvre `relecteur.md` et un chemin avec `\`. En local, 16 tests sur 16 passent.
+- **CI** : `qualite`, `tests`, `securite` et `commande-unique` sont au vert.
+- **Périmètre** : la PR ne touche que les fichiers de l'issue.
+
+**Ce que je n'ai pas pu vérifier** : mon export régénéré, qui n'existe pas encore, et le contenu complet des 43 exports, que je n'ai fouillés que par motifs.
+
+Je n'ai modifié aucun fichier suivi, rien commité et rien poussé. Le texte du verdict est dans `<tmp-session>/scratchpad/verdict-pr33-2.md`.

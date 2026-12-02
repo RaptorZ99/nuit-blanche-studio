@@ -947,4 +947,4 @@ Pour ces points, il faut décider. Les sources ne permettent pas de les retrouve
 ## Où j'ai cherché
 - **Dossier du cours** : rien d'utile. Le dépôt `nuit-blanche-studio` ne contient que des documents et des `.gitkeep`.
 - **`/private/tmp/claude-502/`** : les prototypes sont là.
-- **Transcriptions** : dans `.../projects/...-Algorithmie-comparative/`, la session `e76273df` contient tous les mots-clés. La session `fc88b5d0` est celle d'aujourd'hui, je ne l'ai pas fouillée.
+- **Transcriptions** : dans `.../projects/...-Algorithmie-comparative/`, la session `<identifiant>` contient tous les mots-clés. La session `<identifiant>` est celle d'aujourd'hui, je ne l'ai pas fouillée.

@@ -8766,7 +8766,7 @@ Il ne reste que la pull request de clôture (#33), en relecture. Dès son verdic
 - **Exports déjà publics sur `main`** :
   - Le nom d'utilisateur macOS `~` apparaît dans des sorties `ls -la` : `issue-01-socle/agent-auteur.md` lignes 93-95, `issue-01-socle/agent-revue.md`, `issue-02-contrat/agent-auteur.md`, `issue-10-harness/agent-code.md` lignes 293-294.
   - Le nom affiché du compte RaptorZ99, `[nom affiché]`, apparaît dans des sorties `gh`. C'est un compte de l'équipe et ce nom est déjà public sur GitHub, donc risque faible.
-  - Des identifiants de session (`fc88b5d0-…`, `e76273df-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Rien de secret, mais à masquer dans une issue à part.
+  - Des identifiants de session (`<identifiant>-…`, `<identifiant>-…`) apparaissent dans `00-orchestrateur.md` et `hors-issue/`. Rien de secret, mais à masquer dans une issue à part.
 - **Filtre du test** : `/\/agent-/` suppose des chemins avec `/`. Sous Windows, il ne trouverait aucun export d'agent, et le test passerait quand même grâce à l'export de l'orchestrateur.
 
 ## Ce qui est juste
@@ -8801,7 +8801,7 @@ chemin = sys.argv[1]
 texte = open(chemin, encoding="utf-8").read()
 ancre = '    (re.compile(r"-Users-[A-Za-z0-9_]+-"), "-Users-~-"),\n'
 ajout = ('    # Noms d\'autres projets et d\'autres outils de la machine, et identifiants de session : rien de tout cela ne regarde le dépôt.\n'
-         '    (re.compile(r"(?i)(?:neon-|render-)?(?:[autre projet]|[autre projet])|[autre projet]|[autre projet]|[autre projet]|[autre projet]"), "[autre projet]"),\n'
+         '    (re.compile(r"(?i)(?:[autre projet]|[autre projet])?(?:[autre projet]|[autre projet])|[autre projet]|[autre projet]|[autre projet]|[autre projet]"), "[autre projet]"),\n'
          '    (re.compile(r"\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b"), "<identifiant>"),\n'
          '    (re.compile(r"\\b[0-9a-f]{8}-[0-9a-f]{4}-(?=…|\\.\\.\\.)"), "<identifiant>"),\n'
          '    (re.compile(r"[nom affiché]"), "[nom affiché]"),\n')
@@ -9056,4 +9056,218 @@ cp "$SP/pilotage.md" "$W/docs/pilotage.md"; tail -5 "$W/docs/pilotage.md" | cut 
 "$SP/outils/tout-reexporter.sh" "$D"
 sed -i '' 's/Les adresses et les jetons sont masqués, les chemins absolus raccourcis, et les résultats/Les adresses, les jetons, les noms des autres comptes et des autres projets de la machine et les identifiants de session sont masqués, les chemins absolus raccourcis, et les résultats/' "$D/LISEZ-MOI.md"
 python3 -I "$SP/outils/controle-prive.py" "$W/conversations-ia"; echo "contrôle : code $?"; python3 -I "$SP/outils/controle-prive.py" "$W/docs"; gitleaks detect --no-git --source "$W/conversations-ia" --no-banner --redact 2>&1 | tail -1; ls "$D"; date "+%H:%M"
+```
+
+Résultat :
+
+```
+3dbc408 Merge remote-tracking branch 'origin/main' into docs/12-cloture-j7
+| 16h45 | `main` vérifié par l'orchestrateur : `npm run tout -- petite` va de la génératio
+| 16h49 | Relecture de la PR #33 : changements demandés. L'export de l'orchestrateur citai
+| 16h53 | Corrections poussées. La PR #33 fusionne en dernier, après le contrôle des retou
+
+Les heures sont celles de l'horloge de la machine au moment où l'orchestrateur a noté l'év
+exports régénérés : 43 fichiers Markdown
+autres projets : 0
+autres comptes : 0
+domaine : 0
+identifiants de session : 0
+nom d'utilisateur : 0
+nom affiché : 0
+adresses : 0
+jetons : 4
+contrôle : code 1
+autres projets : 0
+autres comptes : 0
+domaine : 0
+identifiants de session : 0
+nom d'utilisateur : 0
+nom affiché : 0
+adresses : 0
+jetons : 0
+[90m4:51PM[0m [32mINF[0m [1mno leaks found[0m
+00-orchestrateur.md
+briefs
+hors-issue
+issue-01-socle
+issue-02-contrat
+issue-03-brique1-recherche
+issue-04-brique2-minuteries
+issue-05-brique3-chemins
+issue-06-brique4-transfert
+issue-07-generateur-briques1-2
+issue-08-generateur-brique3
+issue-09-generateur-brique4
+issue-10-harness
+issue-11-boucle-des-tours
+issue-12-cloture
+issue-24-brique1-distance
+LISEZ-MOI.md
+revue-finale
+16:51
+```
+
+### Réflexion
+
+```
+Tous les exports sont régénérés avec un masquage renforcé, et quatre correspondances « jeton » signalées restent à vérifier avant de pousser.
+
+
+```
+
+### Outil : Bash
+
+```bash
+W="<cours>/nuit-blanche-studio/.claude/worktrees/issue-12"
+cd "$W" && grep -rnoE ".{0,25}(github_pat_|sk-ant-|gh[pousr]_[A-Za-z0-9]{20,}).{0,25}" conversations-ia | cut -c1-200 | head -8
+```
+
+Résultat :
+
+```
+conversations-ia/2026-12-02-J7/00-orchestrateur.md:2722:[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-
+conversations-ia/2026-12-02-J7/00-orchestrateur.md:9013:[pousr]_[A-Za-z0-9]{20,}|github_pat_|sk-ant-",
+```
+
+### Outil : Bash
+
+```bash
+SP="<tmp-session>/scratchpad"
+W="<cours>/nuit-blanche-studio/.claude/worktrees/issue-12"
+cd "$W" && npm ci > /dev/null 2>&1; npm run verifier > "$SP/verif-12b.log" 2>&1; echo "verifier : code $?"; grep -E "^ℹ (tests|pass|fail)|all files" "$SP/verif-12b.log"
+git add docs/pilotage.md conversations-ia && git commit -q -m "docs(conversations): exports de toute la séance régénérés avec un masquage renforcé, fil du pilotage
+
+Les exports masquent aussi les noms des autres comptes et des autres projets
+de la machine, les identifiants de session et le nom d'utilisateur. Les exports
+de l'issue 12 sont ajoutés.
+
+Closes #12
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" && git push -q 2>&1 | tail -1; git log --oneline -3; git status --short | head -3; date "+%H:%M"
+```
+
+Résultat :
+
+```
+verifier : code 0
+ℹ tests 437
+ℹ pass 437
+ℹ fail 0
+ℹ all files            |  98.78 |    96.15 |   99.45 | 
+522827f docs(conversations): exports de toute la séance régénérés avec un masquage renforcé, fil du pilotage
+3dbc408 Merge remote-tracking branch 'origin/main' into docs/12-cloture-j7
+00d4831 test(depot): l'en-tête se vérifie sur tous les exports, consignes exceptées
+16:51
+```
+
+### Outil : SendMessage
+
+```json
+{
+  "to": "a66a043123491eff5",
+  "summary": "Seconde relecture de la PR 33 après corrections",
+  "message": "Seconde relecture de la PR #33 (clôture) : les corrections sont poussées, dis-moi si tes trois points bloquants sont levés. Vise 4 minutes : c'est la dernière fusion de la séance. Le dernier commit de la branche avait été réécrit puis la branche a avancé : dans le worktree, fais `git fetch origin && git status` ; il est déjà sur `522827f`, n'y change rien. Le diff depuis ta première relecture : les commits `6e2aaa3`, `8edf32c`, `00d4831`, la fusion de `main`, et `522827f`.\n\n1. **La donnée privée** : le masquage des exports couvre maintenant les noms des autres projets et des autres comptes de la machine, les identifiants de session, le nom d'utilisateur et le nom affiché du compte. Tous les exports de la séance ont été régénérés avec ce masquage (43 fichiers), y compris ceux qui étaient déjà sur `main`, et le commit qui portait la fuite a été réécrit sur la branche. Refais ta recherche par motifs sur tout `conversations-ia/` et sur `docs/` : reste-t-il quelque chose ? Si oui, ne le recopie pas dans ton verdict public ; donne-moi le fichier, la ligne et le mot dans ta réponse. Les quatre correspondances du motif des jetons dans `00-orchestrateur.md` sont le texte de mes propres expressions régulières, pas des jetons : confirme-le.\n2. **`BACKLOG.md`** : le point déjà fait est retiré, la ligne 5 est corrigée, les issues #12, #24 et #25 portent leur pull request et leur approbateur, le ticket « approche A » dit qu'il est fait.\n3. **Les exports de l'issue #12** sont là (`issue-12-cloture/agent-auteur.md` et `agent-revue.md`), ainsi que ceux des issues #11 et #24 venus de `main`. Le tien s'arrête à ta première relecture : je le régénère après ta réponse, dans un dernier commit qui ne touchera que des exports.\n\nAussi corrigé : `JOURNAL_IA.md` (qui a travaillé sur quoi), `docs/pilotage.md` (heures et ordre du fil, PR #33, fin de séance), `tests/depot.test.ts` (tous les `.md` sauf `LISEZ-MOI.md` et `briefs/`, sans dépendre du séparateur de chemin). `npm run verifier` : 437 tests verts.\n\nVérifie aussi que `LISEZ-MOI.md` correspond maintenant aux dossiers présents, et que les états écrits dans `BACKLOG.md` et `docs/pilotage.md` sont vrais à cet instant sur GitHub (issues #1 à #11, #24 et #25 fermées ; #12 se ferme à la fusion de cette pull request ; #26 à #31 ouvertes). Publie ton second verdict dans la PR #33, même format, et rends-moi le verdict avec ce qui reste. Aucune modification de fichier suivi.",
+  "type": "message",
+  "recipient": "a66a043123491eff5",
+  "recipient_kind": "agent",
+  "content": "Seconde relecture de la PR #33 (clôture) : les co…"
+}
+```
+
+Résultat :
+
+```
+{"success":true,"message":"Resuming agent a66a043","resumedAgentId":"a66a043123491eff5","pin":{"id":"a66a043123491eff5","name":"a66a043123491eff5","ref":"91bd03"}}
+```
+
+### Outil : Bash
+
+```bash
+gh pr checks 33 -R RaptorZ99/nuit-blanche-studio 2>&1 | awk '{print $1, $2}' | tr '\n' ' '; echo; gh issue list -R RaptorZ99/nuit-blanche-studio --state open --json number,title --jq '.[] | "#\(.number) \(.title[0:70])"'; gh pr list -R RaptorZ99/nuit-blanche-studio --state open --json number,title --jq '.[] | "PR #\(.number) \(.title[0:60])"'; date "+%H:%M"
+```
+
+Résultat :
+
+```
+qualite pass securite pass tests pass commande-unique pending 
+#31 main : aucune relecture humaine exigée, écart avec la fiche §6 à tranc
+#30 Générateur : graine écrite sous plusieurs formes, graine non conservée
+#29 Harness : CSV nommés en UTC à la seconde, précision et protocole à déc
+#28 Brique 4 : objets de valeur nulle emportés, champs relus après la vali
+#27 Brique 4 : le critère de 95 % tient surtout grâce aux transferts qui e
+#26 Couverture : le seuil est global, un fichier sans test peut passer
+#12 Clôture de la séance J7 : backlog, journal IA, exports
+PR #33 docs: clôture de la séance J7, backlog, journal IA et conver
+16:52
+```
+
+### Réponse de l'agent (15:52:41 UTC)
+
+Il est 16h52. Tout est fusionné sauf la clôture : la PR 33 est corrigée et poussée (437 tests verts), trois jobs de CI sur quatre sont verts, le quatrième tourne, et le relecteur fait son second passage. Dès son accord, je fusionne et je te donne le bilan.
+
+## Message reçu (15:54:31 UTC)
+
+<task-notification>
+<task-id>a66a043123491eff5</task-id>
+<tool-use-id>toolu_01Pn4QRFjsKRy2w6CzG7HKDw</tool-use-id>
+<output-file><tmp-session>/tasks/a66a043123491eff5.output</output-file>
+<status>completed</status>
+<summary>Agent "Relecture de la PR 33 (clôture)" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>**Second verdict : APPROUVÉ.** Il est publié sur la PR #33 : https://github.com/RaptorZ99/nuit-blanche-studio/pull/33#pullrequestreview-6154332455. Les trois points bloquants sont levés dans la branche. Mais il reste un problème hors de la branche (point 1 ci-dessous), à régler par un humain.
+
+## Les points bloquants
+
+1. **Donnée privée** : levé dans la branche (`522827f`, à jour avec `origin`).
+   - J'ai relancé la recherche par motifs sur `conversations-ia/` et `docs/` : plus aucun nom d'autre projet, d'autre compte, de nom d'utilisateur ni de nom affiché. Plus aucun identifiant de session complet. `gitleaks` ne trouve rien.
+   - **Jetons** : je confirme qu'il n'y a aucune valeur réelle. Dans `00-orchestrateur.md`, les lignes 2722, 7529 et 9013 sont le texte de tes expressions régulières. Les lignes 660 et 1646 sont des `GH_TOKEN="$(gh auth token …)"`, des commandes qui ne contiennent aucun jeton.
+   - **Ce qui reste, hors de la branche** : l'ancien commit `242adff`, celui de la fuite, est toujours public sur GitHub. L'API le sert encore (`gh api repos/RaptorZ99/nuit-blanche-studio/commits/242adff` répond), et la chronologie de la PR #33 affiche deux « force-pushed ». Réécrire la branche ne le retire pas : n'importe qui peut l'ouvrir par son SHA. Pour le faire disparaître, il faut une demande de suppression de données sensibles au support GitHub, ou que l'équipe accepte ce risque. La ligne de 16h41 dans `docs/pilotage.md` dit « commit réécrit sur la branche » : c'est vrai, mais le commit reste lisible. Dans le verdict public, je n'ai écrit que « une action humaine reste à faire hors de la branche ».
+   - **Restes mineurs, non bloquants** :
+     - les préfixes de 8 caractères des identifiants de session `<identifiant>` et `<identifiant>` : `hors-issue/agent-explorateur-prototypes.md` ligne 950, `00-orchestrateur.md` ligne 8769, et mon export `issue-12-cloture/agent-revue.md` lignes 618, 1262 et 1449 ;
+     - `[autre projet]` et `[autre projet]` dans une expression régulière : `00-orchestrateur.md` ligne 8804, et mon export ligne 718 (avec `[autre projet]` et `[autre projet]`) ;
+     - `claude-502`, le dossier temporaire, dans plusieurs chemins. C'est un numéro, pas un nom d'utilisateur.
+   - **Attention pour mon export** : mes commandes de cette seconde relecture citent en clair les mots que je cherchais (le nom d'utilisateur, le nom affiché, les noms des autres projets et services). Cette réponse les cite aussi. Après la régénération, relance la recherche par motifs sur `issue-12-cloture/agent-revue.md`, et ajoute les deux préfixes de session au masquage.
+2. **`BACKLOG.md`** : levé. La ligne 62 ne demande plus la limite de 32 caractères. La ligne 5 dit maintenant « sprint 1 ». Les issues #12 (PR #33, A : Maxime), #24 (PR #32, A : Alexandre) et #25 (PR #23, A : Louis) portent leur pull request et leur approbateur. Le ticket « approche A » dit qu'il est fait.
+3. **Exports de l'issue #12** : levé. Les fichiers `issue-12-cloture/agent-auteur.md` et `agent-revue.md` sont là, ainsi que les dossiers des issues #11 et #24. `LISEZ-MOI.md` correspond aux 17 entrées présentes.
+
+## Les autres vérifications
+
+- **États sur GitHub vers 16h55** : #1 à #11, #24 et #25 fermées ; #12 ouverte ; #26 à #31 ouvertes. C'est ce que disent `BACKLOG.md` et `docs/pilotage.md`.
+- **`docs/pilotage.md`** : le fil est dans l'ordre et note la fusion de la PR #23 à 16h44.
+- **`JOURNAL_IA.md`** : la ligne 12 est juste.
+- **`tests/depot.test.ts`** : le trou que j'avais trouvé est fermé. Le test du filtre couvre `relecteur.md` et un chemin avec `\`. En local, 16 tests sur 16 passent.
+- **CI** : `qualite`, `tests`, `securite` et `commande-unique` sont au vert.
+- **Périmètre** : la PR ne touche que les fichiers de l'issue.
+
+**Ce que je n'ai pas pu vérifier** : mon export régénéré, qui n'existe pas encore, et le contenu complet des 43 exports, que je n'ai fouillés que par motifs.
+
+Je n'ai modifié aucun fichier suivi, rien commité et rien poussé. Le texte du verdict est dans `<tmp-session>/scratchpad/verdict-pr33-2.md`.</result>
+<usage><subagent_tokens>167208</subagent_tokens><tool_uses>13</tool_uses><duration_ms>137892</duration_ms></usage>
+</task-notification>
+
+### Outil : Bash
+
+```bash
+SP="<tmp-session>/scratchpad"
+W="<cours>/nuit-blanche-studio/.claude/worktrees/issue-12"; D="$W/conversations-ia/2026-12-02-J7"
+python3 -I - "$SP/outils/exporter.py" "$SP/outils/controle-prive.py" <<'EOF'
+import sys
+exp, ctl = sys.argv[1], sys.argv[2]
+t = open(exp, encoding="utf-8").read()
+ancre = '    (re.compile(r"[nom affiché]"), "[nom affiché]"),\n'
+ajout = ('    # Préfixes des identifiants de session, et noms d\'outils cités dans des motifs de recherche.\n'
+         '    (re.compile(r"<identifiant>|<identifiant>"), "<identifiant>"),\n'
+         '    (re.compile(r"(?i)[autre projet]|[autre projet]|\\bjira\\b|\\bgitlab\\b"), "[autre projet]"),\n')
+assert ancre in t and "<identifiant>" not in t
+t = t.replace(ancre, ancre + ajout, 1)
+open(exp, "w", encoding="utf-8").write(t)
+c = open(ctl, encoding="utf-8").read()
+c = c.replace('"identifiants de session": r"\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b",',
+              '"identifiants de session": r"\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b|<identifiant>|<identifiant>",')
+c = c.replace('r"(?i)[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]"', 'r"(?i)[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|[autre projet]|\\bjira\\b|\\bgitlab\\b"')
+open(ctl, "w", encoding="utf-8").write(c)
+EOF
+"$SP/outils/tout-reexporter.sh" "$D"
+python3 -I "$SP/outils/controle-prive.py" "$W/conversations-ia" | grep -v ": 0$"; python3 -I "$SP/outils/controle-prive.py" "$W/docs" | grep -v ": 0$"; gitleaks detect --no-git --source "$W/conversations-ia" --no-banner --redact 2>&1 | tail -1
+cd "$W" && grep -rnoE ".{0,20}(github_pat_|sk-ant-|gh[pousr]_[A-Za-z0-9]{20,}).{0,12}" conversations-ia | cut -c1-150 | head -12; date "+%H:%M"
 ```
