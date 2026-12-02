@@ -351,17 +351,35 @@ export const CAPACITE_MONTURE: Readonly<Record<Monture, number>> = {
  */
 export const CAPACITE_MAX = 15_500;
 
+/**
+ * Le plus grand poids permis pour un objet, en hectogrammes (100 tonnes).
+ *
+ * Pourquoi un plafond, avec VALEUR_MAX_OBJET : le glouton compare deux ratios
+ * par un produit en croix (valeur de a x poids de b), et la programmation
+ * dynamique additionne des valeurs. Avec ces deux bornes, tout produit en croix
+ * vaut au plus 10^12 et toute somme d'un coffre au plus 2^32 objets x 10^6 :
+ * tout reste un entier exact, sous 2^53. Sans elles, des valeurs proches du plus
+ * grand entier sûr fausseraient l'ordre du glouton sans aucune erreur. Les
+ * valeurs du jeu sont très en dessous : un légendaire de 35 kg (350 hg) vaut
+ * moins de 10 000 pièces d'or.
+ */
+export const POIDS_MAX_OBJET = 1_000_000;
+
+/** La plus grande valeur permise pour un objet, en pièces d'or (voir POIDS_MAX_OBJET). */
+export const VALEUR_MAX_OBJET = 1_000_000;
+
 /** Un objet rangé dans un coffre de banque. */
 export interface Objet {
   /** Nom lisible (« Épée du Kraken ») ; la brique ne s'en sert pas. */
   nom: string;
-  /** Poids en hectogrammes, entier d'au moins 1. */
+  /** Poids en hectogrammes, entier de 1 à POIDS_MAX_OBJET. */
   poids: number;
   /** Rareté ; la brique ne s'en sert pas, le générateur en tire la valeur. */
   rarete: Rarete;
   /**
-   * La valeur de revente dans chaque ville, en pièces d'or entières d'au moins 0 :
-   * le nom de la ville donne la valeur. Elle n'est jamais égale au poids.
+   * La valeur de revente dans chaque ville, en pièces d'or, entier de 0 à
+   * VALEUR_MAX_OBJET : le nom de la ville donne la valeur. Elle n'est jamais
+   * égale au poids.
    */
   valeurs: Record<string, number>;
 }
@@ -666,10 +684,10 @@ export interface ChoixTransfert {
  *    Object.hasOwn) : RangeError dont le message est exactement
  *    `Brique 4 : ville inconnue « ${villeArrivee} »` ; un coffre vide n'a pas
  *    d'objet pour le dire, il rend donc un choix vide ;
- * 7. un poids qui n'est pas un entier d'au moins 1, ou une valeur dans la
- *    ville d'arrivée qui n'est pas un entier d'au moins 0 (les autres villes ne
- *    sont pas lues) : TypeError si ce n'est pas un nombre, RangeError sinon,
- *    message qui commence par « Brique 4 : l'objet d'indice <i> ».
+ * 7. un poids qui n'est pas un entier de 1 à POIDS_MAX_OBJET, ou une valeur
+ *    dans la ville d'arrivée qui n'est pas un entier de 0 à VALEUR_MAX_OBJET
+ *    (les autres villes ne sont pas lues) : TypeError si ce n'est pas un nombre,
+ *    RangeError sinon, message qui commence par « Brique 4 : l'objet d'indice <i> ».
  *
  * @param coffre le coffre du joueur dans la ville de départ
  * @param villeArrivee la ville où il revend
