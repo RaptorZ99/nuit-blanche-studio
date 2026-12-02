@@ -101,7 +101,7 @@ f029449 feat(generateur): choix pondéré et entrée du générateur
 b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-vides
 title:	Générateur, petite échelle : coffres et demandes de transfert
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -145,8 +145,8 @@ Les données de la brique 4 à la petite échelle : les coffres de banque et les
 | --- | --- |
 | R (réalise) | agents Opus 5.5 (tests high, code high), pilotés par Maxime Caville |
 | A (approuve) | Louis Scarfone |
-| C (
-[… 12098 caractères coupés à l'export]
+|
+[… 12102 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

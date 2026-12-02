@@ -154,7 +154,7 @@ export const ecrireCsv: EcrireCsv = aImplementer("Harness", 10);
 }
 title:	Harness des ateliers repris dans bench/
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -170,8 +170,8 @@ number:	10
 --
 ## Contexte
 
-Ticket du sprint 1 (`FICHE_DE_CADRAGE.md` §5) : « Le harness des ateliers repris dans `bench/` », fini quand « il mesure une fonction vide et écrit un CSV ». Règle du projet (`CLAUDE.md`) : « Une
-[… 2304 caractères coupés à l'export]
+Ticket du sprint 1 (`FICHE_DE_CADRAGE.md` §5) : « Le harness des ateliers repris dans `bench/` », fini quand « il mesure une fonction vide et écrit un CSV ». Règle du projet (`CLAUDE.md`) : «
+[… 2308 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

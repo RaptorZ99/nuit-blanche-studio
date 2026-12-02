@@ -89,7 +89,7 @@ Résultat :
 ```
 title:	feat(generateur): comptes, recherches, minuteries et événements
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	
 assignees:	
 reviewers:	
@@ -136,8 +136,8 @@ e8b7ee1 feat(generateur): comptes, recherches, minuteries et événements
 7199291 feat(commande): commande unique npm run tout et scripts
 f029449 feat(generateur): choix pondéré et entrée du générateur
 1d0bbcf test(generateur): choix pondéré, entrée du générateur, commande unique
-5f1a713 fix(socle)
-[… 4169 caractères coupés à l'export]
+5f1a713 fix(so
+[… 4181 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

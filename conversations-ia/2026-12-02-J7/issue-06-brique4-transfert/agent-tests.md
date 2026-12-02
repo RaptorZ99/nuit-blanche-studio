@@ -88,7 +88,7 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
 95bcc25 fix(socle): couverture comptée sur le code, pas sur les commentaires
 title:	Brique 4 : instance de référence, puis glouton par ratio
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -138,8 +138,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 4, `CLAUDE.md` (pièges de la brique 
 ## Définition de fini (DoD)
 
 - [ ] critères d'acceptation remplis
-- [ ] tests écrits avan
-[… 1338 caractères coupés à l'export]
+- [ ] tests écrits 
+[… 1342 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -152,7 +152,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (47.8KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b3lelv6tr.txt
+Output too large (47.8KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b3lelv6tr.txt
 
 Preview (first 2KB):
 // Le contrat entre les briques (issue #2).

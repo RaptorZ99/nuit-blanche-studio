@@ -241,3 +241,142 @@ describe("le dépôt", () => {
     for (const fichier of fichiers) await import(pathToFileURL(fichier).href);
   });
 });
+
+// Les exports de conversations de la séance du 2 décembre 2026 (issue #12).
+//
+// Chaque export commence par un en-tête qui dit qui a parlé : le titre
+// « # Conversation IA - … », puis cinq lignes dans cet ordre (agent, effort,
+// issue, agent parent, date), chacune avec une valeur. Des lignes vides
+// peuvent séparer le titre de la liste. Sans cet en-tête, le professeur ne
+// sait pas à quel agent, à quelle issue ni à quel niveau d'effort rattacher
+// une conversation.
+
+/** Le dossier des exports de la séance du 2 décembre 2026. */
+const SEANCE_J7 = join(RACINE, "conversations-ia", "2026-12-02-J7");
+
+/** Les cinq champs de l'en-tête, dans l'ordre où ils doivent apparaître. */
+const CHAMPS_EN_TETE = ["Agent", "Effort", "Issue", "Agent parent", "Date"];
+
+/**
+ * Vérifie l'en-tête d'un export de conversation.
+ *
+ * Pourquoi rendre une liste de fautes plutôt qu'un booléen : le message
+ * d'échec dit tout de suite ce qui manque, on corrige sans chercher.
+ *
+ * @param texte le contenu de l'export
+ * @returns les fautes trouvées, vide si l'en-tête est complet
+ * Complexité : O(L) avec L la longueur du texte (on découpe en lignes).
+ */
+function fautesEnTete(texte: string): string[] {
+  const lignes = texte.split("\n");
+  if (!lignes[0]?.startsWith("# Conversation IA - ")) {
+    return ["la première ligne n'est pas « # Conversation IA - … »"];
+  }
+  let i = 1;
+  while (i < lignes.length && lignes[i]?.trim() === "") i++;
+  const fautes: string[] = [];
+  for (const champ of CHAMPS_EN_TETE) {
+    const ligne = lignes[i] ?? "";
+    const debut = `- ${champ} : `;
+    if (!ligne.startsWith(debut) || ligne.slice(debut.length).trim() === "") {
+      fautes.push(`ligne ${i + 1} : « ${debut}… » attendue avec une valeur`);
+    }
+    i++;
+  }
+  return fautes;
+}
+
+/**
+ * Dit si un fichier du dossier de la séance est un export de conversation.
+ *
+ * Pourquoi un filtre par exclusion : tout `.md` du dossier est une
+ * conversation, sauf les consignes (le `LISEZ-MOI.md` et le dossier `briefs/`
+ * à la racine). Un nouvel export, quel que soit son nom, est donc vérifié
+ * d'office. Le chemin se découpe sur `/` comme sur `\`, pour que le test
+ * donne le même résultat sous Windows.
+ *
+ * @param cheminRelatif le chemin du fichier, relatif au dossier de la séance
+ * @returns vrai si le fichier doit porter l'en-tête
+ * Complexité : O(longueur du chemin).
+ */
+function estUnExport(cheminRelatif: string): boolean {
+  const morceaux = cheminRelatif.split(/[\\/]/);
+  if (!cheminRelatif.endsWith(".md")) return false;
+  if (morceaux[0] === "briefs") return false;
+  return cheminRelatif !== "LISEZ-MOI.md";
+}
+
+/**
+ * Liste les exports à vérifier : tous les `.md` du dossier de la séance, à
+ * n'importe quelle profondeur, que `estUnExport` retient.
+ *
+ * @returns les chemins absolus, triés
+ * Complexité : O(F) comme listerFichiers.
+ */
+function exportsSeanceJ7(): string[] {
+  return listerFichiers(SEANCE_J7, [".md"]).filter((f) => estUnExport(relative(SEANCE_J7, f)));
+}
+
+describe("les exports de conversations de la séance J7", () => {
+  test("la vérification de l'en-tête accepte un bon en-tête", () => {
+    const bon = [
+      "# Conversation IA - agent de tests (Claude Opus 5.5)",
+      "",
+      "- Agent : agent de tests (Claude Opus 5.5)",
+      "- Effort : high",
+      "- Issue : #3 - Brique 1",
+      "- Agent parent : orchestrateur",
+      "- Date : 2026-12-02",
+      "",
+      "Le reste de la conversation.",
+    ].join("\n");
+    assert.deepEqual(fautesEnTete(bon), []);
+  });
+
+  test("la vérification de l'en-tête refuse un champ vide, absent ou déplacé", () => {
+    const mauvais = [
+      "# Conversation IA - agent de tests",
+      "- Agent : agent de tests",
+      "- Issue : #3",
+      "- Effort : high",
+      "- Agent parent : ",
+    ].join("\n");
+    assert.deepEqual(fautesEnTete(mauvais), [
+      "ligne 3 : « - Effort : … » attendue avec une valeur",
+      "ligne 4 : « - Issue : … » attendue avec une valeur",
+      "ligne 5 : « - Agent parent : … » attendue avec une valeur",
+      "ligne 6 : « - Date : … » attendue avec une valeur",
+    ]);
+    assert.deepEqual(fautesEnTete("Conversation sans titre"), [
+      "la première ligne n'est pas « # Conversation IA - … »",
+    ]);
+  });
+
+  test("le filtre lit les conversations et laisse les consignes", () => {
+    const lus = [
+      "00-orchestrateur.md",
+      "issue-03-brique1-recherche/agent-tests.md",
+      "revue-finale/relecteur.md",
+      "hors-issue\\explorateur.md",
+    ];
+    const laisses = ["LISEZ-MOI.md", "briefs/regles.md", "briefs\\matiere.md", "notes.txt"];
+    for (const chemin of lus) assert.equal(estUnExport(chemin), true, chemin);
+    for (const chemin of laisses) assert.equal(estUnExport(chemin), false, chemin);
+  });
+
+  test("chaque export commence par son en-tête complet", () => {
+    const exports = exportsSeanceJ7();
+    assert.ok(exports.length > 0, "aucun export trouvé dans conversations-ia/2026-12-02-J7/");
+    const fautes = exports.flatMap((f) =>
+      fautesEnTete(readFileSync(f, "utf8")).map((faute) => `${relative(RACINE, f)} : ${faute}`),
+    );
+    assert.deepEqual(fautes, []);
+  });
+
+  test("l'export de l'orchestrateur existe", () => {
+    assert.ok(
+      existsSync(join(SEANCE_J7, "00-orchestrateur.md")),
+      "conversations-ia/2026-12-02-J7/00-orchestrateur.md manque : lancer /export de la session de l'orchestrateur",
+    );
+  });
+});

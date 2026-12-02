@@ -95,7 +95,7 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
 26594fa feat(contrat): contrat des briques, aléa à graine, fonctions vides
 title:	Harness des ateliers repris dans bench/
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -148,8 +148,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §5, `CLAUDE.md` (« Les règles du code », les
 - [ ] tests écrits avant le code (un commit `test:` précède le commit de code) et verts
 - [ ] chaque fonction porte son commentaire pédagogique : ce qu'elle fait, pourquoi elle existe, ses paramètres, ce qu'elle renvoie, sa complexité
 - [ ] entrées validées, erreurs explicites
-- [ ] CI
-[… 19986 caractères coupés à l'export]
+- [ 
+[… 19990 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -290,9 +290,9 @@ Résultat :
 
 ```
 total 0
-drwxr-xr-x  3 Workingplace  staff   96  2 déc.  15:45 .
-drwxr-xr-x  5 Workingplace  staff  160  2 déc.  15:45 ..
--rw-r--r--  1 Workingplace  staff    0  2 déc.  15:45 .gitkeep
+drwxr-xr-x  3 ~  staff   96  2 déc.  15:45 .
+drwxr-xr-x  5 ~  staff  160  2 déc.  15:45 ..
+-rw-r--r--  1 ~  staff    0  2 déc.  15:45 .gitkeep
 241:    for (const fichier of fichiers) await import(pathToFileURL(fichier).href);
 242-  });
 243-});
@@ -336,8 +336,8 @@ Pourquoi ce seuil de couverture : notre code est fait de fonctions pures, sans e
 
 La couverture de Node ne compte que les fichiers chargés pendant les tests. Pour qu'un fichier sans test fasse quand même baisser le chiffre, `tests/depot.test.ts` importe chaque fichier `.ts` de `src/` et de `bench/`.
 
-Les tests passent par Node seul, sans `tsx` : Node 24 retire lui-même les types, sans rien déplacer, donc la couverture compte les vraies lignes du `.ts` (avec `tsx`, elle comptait des commentaires ou numérotait le code transpilé). `erasableSyntaxOnly`, dans `tsconfig.json`, refuse l
-[… 1964 caractères coupés à l'export]
+Les tests passent par Node seul, sans `tsx` : Node 24 retire lui-même les types, sans rien déplacer, donc la couverture compte les vraies lignes du `.ts` (avec `tsx`, elle comptait des commentaires ou numérotait le code transpilé). `erasableSyntaxOnly`, dans `tsconfig.json`, refuse la syntaxe que Node ne sait pas re
+[… 1931 caractères coupés à l'export]
 ```
 
 ### Outil : Write

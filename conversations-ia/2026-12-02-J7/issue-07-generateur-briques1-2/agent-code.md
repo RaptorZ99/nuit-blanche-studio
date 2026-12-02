@@ -103,10 +103,10 @@ f029449 feat(generateur): choix pondéré et entrée du générateur
 5f1a713 fix(socle): tests lancés par Node sans tsx, pour une couverture juste
 title:	Générateur, petite échelle : comptes, recherches, minuteries
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -137,8 +137,8 @@ Les données des briques 1 et 2 à la petite échelle : comptes, recherches, min
   - Les événements sont cohérents avec le contrat : on ne reporte ni n'annule une minuterie absente, sauf le cas limite voulu.
   - Cas limites présents : deux minuteries à la même échéance, le report d'une minuterie déjà déclenchée, une échéance au-delà de 10 minutes (12 000 tours), une annulation suivie d'un réarmement.
 - Même graine, mêmes fichiers, à l'octet près ; une autre graine donne d'autres fichiers.
-- Le générateur n'écrit que des données : aucun algorithme des briques, aucun index
-[… 13476 caractères coupés à l'export]
+- Le générateur n'écrit que des données : aucun algorithme des briques, auc
+[… 13484 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

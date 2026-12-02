@@ -90,21 +90,21 @@ nothing to commit, working tree clean
 a27dfd9 Brique 4 : transfert entre deux villes, coffre et inventaire modulables
 df45634 Cadrage du sujet libre : cahier des charges et fiche de cadrage
 total 120
-drwxr-xr-x  15 Workingplace  staff    480  2 déc.  15:22 .
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:22 ..
--rw-r--r--   1 Workingplace  staff    112  2 déc.  15:22 .git
--rw-r--r--   1 Workingplace  staff     30  2 déc.  15:22 .gitignore
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:22 adr
--rw-r--r--   1 Workingplace  staff   2791  2 déc.  15:22 BACKLOG.md
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:22 bench
--rw-r--r--   1 Workingplace  staff   9473  2 déc.  15:22 CAHIER_DES_CHARGES.md
--rw-r--r--   1 Workingplace  staff   5075  2 déc.  15:22 CLAUDE.md
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:22 conversations-ia
--rw-r--r--   1 Workingplace  staff  12741  2 déc.  15:22 FICHE_DE_CADRAGE.md
--rw-r--r--   1 Workingplace  staff   1497  2 déc.  15:22 JOURNAL_IA.md
--rw-r--r--   1 Workingplace  staff   4410  2 déc.  15:22 README.md
-drwxr-xr-x   7 Workingplace  staff    224  2 déc.  15:22 src
-drwxr-xr-x   3 Workingplace  staff     96  2 déc.  15:22 tests
+drwxr-xr-x  15 ~  staff    480  2 déc.  15:22 .
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:22 ..
+-rw-r--r--   1 ~  staff    112  2 déc.  15:22 .git
+-rw-r--r--   1 ~  staff     30  2 déc.  15:22 .gitignore
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:22 adr
+-rw-r--r--   1 ~  staff   2791  2 déc.  15:22 BACKLOG.md
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:22 bench
+-rw-r--r--   1 ~  staff   9473  2 déc.  15:22 CAHIER_DES_CHARGES.md
+-rw-r--r--   1 ~  staff   5075  2 déc.  15:22 CLAUDE.md
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:22 conversations-ia
+-rw-r--r--   1 ~  staff  12741  2 déc.  15:22 FICHE_DE_CADRAGE.md
+-rw-r--r--   1 ~  staff   1497  2 déc.  15:22 JOURNAL_IA.md
+-rw-r--r--   1 ~  staff   4410  2 déc.  15:22 README.md
+drwxr-xr-x   7 ~  staff    224  2 déc.  15:22 src
+drwxr-xr-x   3 ~  staff     96  2 déc.  15:22 tests
 node_modules/
 data/
 .DS_Store
@@ -137,8 +137,12 @@ Apple M2 Pro, 16 Go de mémoire, macOS 26 (Darwin 25.6.0), Node v24.22.1, sur se
 | Moyenne | le pic d'aujourd'hui | 50 000 | 500 000 | 500 000 | 512 x 512 | 200 | 5 par tour, 50 à 200 objets |
 | Grande | l'extension Grande Marée | 500 000 | 5 000 000 | 5 000 000 | 2 048 x 2 048 | 2 000 | 50 par tour, 200 à 1 000 objets |
 
-Recherches de pseudo : une tous les 5 tours, 2 par tour, 20 par tour. Chaque échelle rejoue 400 tours (20 sec
-[… 7969 caractères coupés à l'export]
+Recherches de pseudo : une tous les 5 tours, 2 par tour, 20 par tour. Chaque échelle rejoue 400 tours (20 secondes au pic).
+
+## Les données
+
+Toutes les données sont générées par `bench/generer.ts` avec une graine fixe : aucune donnée ouverte, aucune donnée réelle. Les fichi
+[… 7812 caractères coupés à l'export]
 ````
 
 ### Outil : Bash

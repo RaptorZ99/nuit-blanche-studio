@@ -80,7 +80,7 @@ Résultat :
 {"baseRefName":"main","headRefName":"feat/6-brique4-transfert","state":"OPEN","title":"feat(brique4): instance de référence et glouton par ratio"}
 title:	Brique 4 : instance de référence, puis glouton par ratio
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 4
 comments:	0
 assignees:	ForgeOfficial (ForgeOff)
@@ -131,8 +131,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 4, `CLAUDE.md` (pièges de la brique 
 
 - [ ] critères d'acceptation remplis
 - [ ] tests écrits avant le code (un commit `test:` précède le commit de code) et verts
-- [ ] chaque fonction porte son commentaire pédagogique : ce qu'elle fait, pourquoi elle existe, s
-[… 1732 caractères coupés à l'export]
+- [ ] chaque fonction porte son commentaire pédagogique : ce qu'elle fait, pourquoi elle exist
+[… 1740 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

@@ -91,10 +91,10 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
 26594fa feat(contrat): contrat des briques, aléa à graine, fonctions vides
 title:	Brique 1 : instance de référence, puis Levenshtein en force brute
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 1
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -139,8 +139,8 @@ Cadrage : `FICHE_DE_CADRAGE.md` §4 brique 1, `CLAUDE.md` (pièges de la brique 
 
 ## Définition de fini (DoD)
 
-- [ ] critères d
-[… 1594 caractères coupés à l'export]
+- [ ] cr
+[… 1602 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -291,7 +291,7 @@ Résultat :
 
 ```
 <persisted-output>
-Output too large (30.5KB). Full output saved to: ~/.claude/projects/-Users-Workingplace-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/fc88b5d0-590a-4430-8179-eb7f8e495cb0/tool-results/b9zmrdctx.txt
+Output too large (30.5KB). Full output saved to: ~/.claude/projects/-Users-~-Desktop-M2-EFREI-Algorithmie-comparative-nuit-blanche-studio/<identifiant>/tool-results/b9zmrdctx.txt
 
 Preview (first 2KB):
 // --- Brique 1 : retrouver un joueur par son pseudo (issue #3) ----------------
@@ -1435,3 +1435,403 @@ J'ai aussi fait un essai jetable hors du dépôt : 300 cas comparés à une vers
 ## 5. Proposition de ligne pour `JOURNAL_IA.md`
 
 > 2026-12-02, brique 1, agent de code (Opus 5.5) : demandé l'approche A (Levenshtein en force brute, deux rangées, 10 meilleurs dans l'ordre du contrat) ; gardé la distance avec les voisines haut, gauche et diagonale, et le petit tableau trié de 10 places au lieu d'un tri des 50 000 comptes ; rejeté les accès `t[i]!` (refusés par Biome) et toute borne d'arrêt ou filtre par longueur (hors cadrage) ; erreur trouvée : la première version ne passait pas `tsc` à cause de `noUncheckedIndexedAccess`, corrigée en restructurant le code plutôt qu'en masquant les erreurs.
+
+## Message reçu (15:35:38 UTC)
+
+The coordinator sent a message while you were working:
+Nouvelle issue pour toi, trouvée par la revue finale : l'issue #24 (`gh issue view 24 -R RaptorZ99/nuit-blanche-studio`). L'agent de tests a écrit six tests rouges, à toi de les faire passer sans les modifier. Vise 5 minutes.
+
+Ton worktree a changé de branche : il est sur `fix/24-brique1-distance-longue`, qui part de `main` (`git pull` : commit de tests `cb90950`). Ton code de la brique 1 y est fusionné tel que tu l'as laissé.
+
+Dans `src/brique1-recherche/levenshtein.ts` :
+1. **`distanceLevenshtein` est juste pour deux mots de n'importe quelle longueur**, et rend toujours un entier, jamais `undefined`. Aujourd'hui, les deux rangées ont une taille fixe et l'écriture hors d'un tableau typé est ignorée en silence. Garde l'idée des deux rangées réutilisées (pas d'allocation par appel dans le cas courant) : agrandis-les seulement quand le second mot est plus long que ce qu'elles peuvent tenir, et dis en commentaire pourquoi (un tableau typé ne grandit pas tout seul et ignore une écriture hors bornes). Corrige la phrase du commentaire qui bornait les deux mots. La recherche, elle, ne change pas : le chemin chaud (une saisie contre 50 000 pseudos de 16 caractères au plus) ne doit pas payer ce correctif.
+2. **Chaque champ d'un compte est lu une seule fois** : la fabrique lit `id` et `pseudo` dans des variables locales, les vérifie, et range ces mêmes valeurs. Un compte dont un champ change entre deux lectures ne peut plus faire planter la fabrique ni faire entrer une valeur jamais vérifiée.
+3. Le contrat a retiré l'option TypeScript `noUncheckedIndexedAccess` : retire de ce fichier les conversions `as number` et la garde `=== undefined` que tu avais écrites seulement pour elle, si elles ne protègent rien.
+
+`npm run verifier` doit passer. Commit `fix(brique1): distance juste sur des mots longs, champs lus une seule fois` avec `Closes #24` en pied de message, identité par défaut du dépôt, même ligne `Co-Authored-By` qu'avant, puis push. Rends-moi le `git log --oneline -3`, la sortie verte, la couverture de `levenshtein.ts`, et un mot sur le coût du correctif dans le chemin chaud.
+
+Address this before completing your current task.
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git status --short --branch && git pull -q 2>&1 | tail -2; git log --oneline -3 && gh issue view 24 -R RaptorZ99/nuit-blanche-studio | sed -n '/Contexte/,$p' | head -50 && git show --stat HEAD | head -20
+```
+
+Résultat :
+
+```
+## fix/24-brique1-distance-longue...origin/fix/24-brique1-distance-longue
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+09aec18 Merge branch 'main' into feat/7-generateur-comptes-minuteries
+commit cb90950bd4202018424d29c07744bdadc32dd2bc
+Author: RaptorZ99 <[adresse masquée]>
+Date:   Wed Dec 2 16:35:05 2026 +0100
+
+    test(brique1): distance sur des mots longs, champ lu une seule fois
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ tests/brique1.test.ts | 111 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 111 insertions(+)
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git show HEAD -- tests/brique1.test.ts | sed -n '1,160p' | grep '^+' ; grep -n noUnchecked tsconfig.json
+```
+
+Résultat :
+
+```
++++ b/tests/brique1.test.ts
++import { distanceLevenshtein } from "../src/brique1-recherche/levenshtein.ts";
++
++// =============================================================================
++// La distance sur des mots longs, et les champs lus une seule fois (issue #24)
++// =============================================================================
++
++describe("brique 1, distanceLevenshtein sur des mots de n'importe quelle longueur", () => {
++  /**
++   * Vérifie que la distance de `a` à `b` vaut `attendue`, que c'est bien un
++   * entier (jamais undefined), et qu'elle est la même dans les deux sens : on
++   * passe de `a` à `b` en défaisant à l'envers les opérations qui mènent de
++   * `b` à `a` (un ajout devient un retrait, un remplacement reste un
++   * remplacement), donc la distance est symétrique.
++   */
++  function verifierDistance(a: string, b: string, attendue: number): void {
++    const aller = distanceLevenshtein(a, b);
++    const retour = distanceLevenshtein(b, a);
++    assert.ok(Number.isInteger(aller), `distance de ${a.length} à ${b.length} lettres : ${aller}`);
++    assert.ok(
++      Number.isInteger(retour),
++      `distance de ${b.length} à ${a.length} lettres : ${retour}`,
++    );
++    assert.equal(aller, attendue);
++    assert.equal(retour, attendue);
++  }
++
++  // « a » contre 40 « x » : on remplace le a par un x, puis on ajoute les 39
++  // autres x : 40 opérations. Les longueurs diffèrent de 39 et le a n'est pas
++  // un x, donc on ne peut pas faire mieux : distance 40. C'est l'exemple de
++  // l'issue : le second mot dépasse 32 caractères.
++  test("« a » contre 40 « x » vaut 40, dans un sens comme dans l'autre", () => {
++    assert.equal(distanceLevenshtein("a", "x".repeat(40)), 40);
++    assert.equal(distanceLevenshtein("x".repeat(40), "a"), 40);
++  });
++
++  // 49 « a » puis un « b », contre 50 « a » : même longueur, une seule place
++  // différente (la dernière) : un remplacement, b -> a. Distance 1.
++  test("deux mots de 50 caractères qui diffèrent d'une lettre valent 1", () => {
++    verifierDistance(`${"a".repeat(49)}b`, "a".repeat(50), 1);
++  });
++
++  // Le mot vide contre 100 « z » : 100 ajouts, et il en faut au moins 100
++  // puisque les longueurs diffèrent de 100. Distance 100.
++  test("le mot vide contre un mot de 100 caractères vaut 100", () => {
++    verifierDistance("", "z".repeat(100), 100);
++  });
++
++  // Trois couples de longueurs très différentes, calculés à la main :
++  // - « brumelame » (9) contre « brumelame » suivi de 31 tirets bas (40) :
++  //   on garde les 9 lettres et on ajoute les 31 tirets bas ; les longueurs
++  //   diffèrent de 31 : distance 31.
++  // - « abc » (3) contre « abc » répété 20 fois (60) : on garde le premier
++  //   « abc » et on ajoute les 57 autres lettres ; les longueurs diffèrent de
++  //   57 : distance 57.
++  // - « xyz » (3) contre 64 « a » : aucune lettre commune, on remplace x, y, z
++  //   par trois a et on ajoute les 61 autres ; chacune des 64 lettres du long
++  //   
+[… 2660 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && grep -n "" src/brique1-recherche/levenshtein.ts | sed -n '18,120p;150,170p;200,230p'
+```
+
+Résultat :
+
+```
+18:
+19:// Les deux rangées de la table de Levenshtein, allouées une seule fois pour tout
+20:// le module et réutilisées à chaque distance : 50 000 distances par recherche
+21:// ne doivent pas créer 100 000 petits tableaux. Leur taille suffit pour un mot
+22:// de LONGUEUR_MAX_SAISIE caractères, la plus longue chaîne qu'on leur passe
+23:// (une saisie fait au plus 32 caractères, un pseudo au plus 16).
+24:let rangeePrecedente = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
+25:let rangeeCourante = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
+26:
+27:/**
+28: * Distance de Levenshtein entre deux mots : le nombre minimal de lettres à
+29: * ajouter, retirer ou remplacer pour passer de `a` à `b`. Chaque opération
+30: * coûte 1 ; deux lettres inversées coûtent donc 2 (deux remplacements), et une
+31: * décoration oubliée coûte toutes ses lettres.
+32: *
+33: * La table complète aurait (a.length + 1) × (b.length + 1) cases, mais la case
+34: * (i, j) ne dépend que de la rangée i - 1 et de la case (i, j - 1) : deux
+35: * rangées suffisent, et on les échange à chaque lettre de `a`.
+36: *
+37: * Les lettres se comparent telles quelles : c'est à l'appelant de mettre les
+38: * deux mots en minuscules.
+39: *
+40: * @param a le premier mot, au plus LONGUEUR_MAX_SAISIE caractères
+41: * @param b le second mot, au plus LONGUEUR_MAX_SAISIE caractères
+42: * @returns la distance, entier de 0 à max(a.length, b.length)
+43: *
+44: * Complexité : O(a × b) en temps pour deux mots de longueurs a et b (une case
+45: * par couple de lettres), O(b) en mémoire, déjà allouée.
+46: */
+47:export function distanceLevenshtein(a: string, b: string): number {
+48:  const longueurA = a.length;
+49:  const longueurB = b.length;
+50:
+51:  // Rangée 0 : passer du mot vide aux j premières lettres de b coûte j ajouts.
+52:  for (let j = 0; j <= longueurB; j++) {
+53:    rangeePrecedente[j] = j;
+54:  }
+55:
+56:  for (let i = 1; i <= longueurA; i++) {
+57:    const lettreA = a.charCodeAt(i - 1);
+58:    // Les trois voisines de la case (i, j) : en haut (i - 1, j), à gauche
+59:    // (i, j - 1) et en diagonale (i - 1, j - 1). On garde la gauche et la
+60:    // diagonale dans des variables ; seule celle du haut se lit dans la rangée.
+61:    // Les indices restent entre 0 et longueurB, ce que TypeScript ne sait pas
+62:    // prouver : d'où le « as number ».
+63:    let diagonale = rangeePrecedente[0] as number;
+64:    let gauche = i; // colonne 0 : passer des i premières lettres de a au mot vide coûte i retraits
+65:    rangeeCourante[0] = gauche;
+66:    for (let j = 1; j <= longueurB; j++) {
+67:      const haut = rangeePrecedente[j] as number;
+68:      const remplacement = diagonale + (lettreA === b.charCodeAt(j - 1) ? 0 : 1);
+69:      const valeur = Math.min(remplacement, haut + 1, gauche + 1); // remplacer, retirer, ajouter
+70:      rangeeCourante[j] = valeur;
+71:      gauche = valeur;
+72:      diagonale = haut;
+73:    }
+74:    // La rangée courante devient la précédente ; l'ancienne précédente sera
+75:    // réécrite en e
+[… 4368 caractères coupés à l'export]
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && python3 - <<'EOF'
+p='src/brique1-recherche/levenshtein.ts'
+s=open(p,encoding='utf-8').read()
+def rep(old,new):
+    global s
+    assert s.count(old)==1, old[:60]
+    s=s.replace(old,new)
+rep('''// ne doivent pas créer 100 000 petits tableaux. Leur taille suffit pour un mot
+// de LONGUEUR_MAX_SAISIE caractères, la plus longue chaîne qu'on leur passe
+// (une saisie fait au plus 32 caractères, un pseudo au plus 16).
+''','''// ne doivent pas créer 100 000 petits tableaux. Elles ont une case par lettre
+// du second mot, plus une. Leur taille de départ suffit à la recherche, qui leur
+// passe un pseudo (16 caractères au plus) ; distanceLevenshtein les agrandit si
+// on lui donne un second mot plus long.
+''')
+rep(''' * @param a le premier mot, au plus LONGUEUR_MAX_SAISIE caractères
+ * @param b le second mot, au plus LONGUEUR_MAX_SAISIE caractères
+ * @returns la distance, entier de 0 à max(a.length, b.length)
+ *
+ * Complexité : O(a × b) en temps pour deux mots de longueurs a et b (une case
+ * par couple de lettres), O(b) en mémoire, déjà allouée.
+ */''',''' * @param a le premier mot, de n'importe quelle longueur
+ * @param b le second mot, de n'importe quelle longueur
+ * @returns la distance, entier de 0 à max(a.length, b.length)
+ *
+ * Complexité : O(a × b) en temps pour deux mots de longueurs a et b (une case
+ * par couple de lettres), O(b) en mémoire, déjà allouée dans le cas courant.
+ */''')
+rep('''  const longueurB = b.length;
+
+''','''  const longueurB = b.length;
+
+  // Un tableau typé ne grandit pas tout seul, et une écriture au-delà de sa
+  // fin est ignorée sans erreur (une lecture rend undefined) : sans ce test,
+  // un second mot trop long donnerait une distance fausse ou undefined. On
+  // agrandit donc les deux rangées, une fois, à la taille du mot. Dans la
+  // recherche, le second mot est un pseudo de 16 caractères au plus : ce test
+  // ne coûte qu'une comparaison par distance et n'alloue jamais rien.
+  if (longueurB + 1 > rangeePrecedente.length) {
+    rangeePrecedente = new Int32Array(longueurB + 1);
+    rangeeCourante = new Int32Array(longueurB + 1);
+  }
+
+''')
+rep('''    // diagonale dans des variables ; seule celle du haut se lit dans la rangée.
+    // Les indices restent entre 0 et longueurB, ce que TypeScript ne sait pas
+    // prouver : d'où le « as number ».
+    let diagonale = rangeePrecedente[0] as number;''','''    // diagonale dans des variables ; seule celle du haut se lit dans la rangée.
+    let diagonale = rangeePrecedente[0];''')
+rep('const haut = rangeePrecedente[j] as number;','const haut = rangeePrecedente[j];')
+rep('return rangeePrecedente[longueurB] as number;','return rangeePrecedente[longueurB];')
+# lireCompte
+a=s.index('/**\n * Vérifie un compte reçu')
+b=s.index('/** Un compte tel que le chercheur le range')
+s=s[:a]+'''/**
+ * Lit et vérifie un compte reçu par la fabrique, et rend ce que le chercheur
+ * en garde. Lève l'erreur du contrat s'il est mal formé. Les champs se
+ * vérifient dans l'ordre (l'objet, puis l'id, puis le pseudo), pour que la
+ * première faute donne l'erreur.
+ *
+ * Chaque champ est lu une seule fois, dans une variable : c'est cette valeur-là
+ * qu'on vérifie et qu'on range. Un champ relu plus tard pourrait avoir changé
+ * (un accesseur, par exemple) et faire entrer une valeur jamais vérifiée.
+ *
+ * @param compte la valeur trouvée dans le tableau des comptes
+ * @param indice sa position dans le tableau, citée dans le message
+ * @returns l'id, le pseudo et le pseudo en minuscules, tels que vérifiés
+ * @throws TypeError ou RangeError, avec un message qui commence par
+ *   « Brique 1 : le compte d'indice <indice> »
+ *
+ * Complexité : O(1) (un pseudo fait au plus 16 caractères).
+ */
+function lireCompte(compte: unknown, indice: number): Entree {
+  const debut = `Brique 1 : le compte d'indice ${indice}`;
+  if (typeof compte !== "object" || compte === null) {
+    throw new TypeError(`${debut} n'est pas un objet (reçu : ${String(compte)})`);
+  }
+  const { id, pseudo } = compte as { id: unknown; pseudo: unknown };
+  if (typeof id !== "number") {
+    throw new TypeError(`${debut} a un id qui n'est pas un nombre (reçu : ${String(id)})`);
+  }
+  if (!Number.isSafeInteger(id) || id < 0) {
+    throw new RangeError(`${debut} a un id qui n'est pas un entier d'au moins 0 (reçu : ${id})`);
+  }
+  if (typeof pseudo !== "string") {
+    throw new TypeError(`${debut} a un pseudo qui n'est pas une chaîne (reçu : ${String(pseudo)})`);
+  }
+  if (!FORME_PSEUDO.test(pseudo)) {
+    throw new RangeError(
+      `${debut} a un pseudo qui n'a pas la forme permise, de 3 à 16 lettres sans accent, chiffres ou tirets bas (reçu : "${pseudo}")`,
+    );
+  }
+  return { id, pseudo, minuscule: pseudo.toLowerCase() };
+}
+
+'''+s[b:]
+open(p,'w',encoding='utf-8').write(s)
+EOF
+grep -n -B2 -A6 "const entrees" src/brique1-recherche/levenshtein.ts; grep -n -A8 "while (place > 0)" src/brique1-recherche/levenshtein.ts
+```
+
+Résultat :
+
+```
+187-  }
+188-
+189:  const entrees: Entree[] = [];
+190-  for (let i = 0; i < comptes.length; i++) {
+191-    const compte: unknown = comptes[i];
+192-    verifierCompte(compte, i);
+193-    entrees.push({ id: compte.id, pseudo: compte.pseudo, minuscule: compte.pseudo.toLowerCase() });
+194-  }
+195-
+252:      while (place > 0) {
+253-        const voisin = meilleurs[place - 1];
+254-        if (voisin === undefined || !passeAvant(distance, entree, voisin.distance, voisin.entree)) {
+255-          break;
+256-        }
+257-        meilleurs[place] = voisin;
+258-        place--;
+259-      }
+260-      meilleurs[place] = candidat;
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && python3 - <<'EOF'
+p='src/brique1-recherche/levenshtein.ts'
+s=open(p,encoding='utf-8').read()
+old='''    const compte: unknown = comptes[i];
+    verifierCompte(compte, i);
+    entrees.push({ id: compte.id, pseudo: compte.pseudo, minuscule: compte.pseudo.toLowerCase() });'''
+assert old in s
+s=s.replace(old,'''    entrees.push(lireCompte(comptes[i], i));''')
+old='if (voisin === undefined || !passeAvant(distance, entree, voisin.distance, voisin.entree)) {'
+assert old in s
+s=s.replace(old,'if (!passeAvant(distance, entree, voisin.distance, voisin.entree)) {')
+s=s.replace(''' * Elle vérifie les comptes une seule fois, dans l'ordre des indices (la
+ * première faute trouvée donne l'erreur), puis range chaque compte avec son
+ * pseudo déjà en minuscules''',''' * Elle lit et vérifie les comptes une seule fois, dans l'ordre des indices (la
+ * première faute trouvée donne l'erreur), et range chaque compte avec son
+ * pseudo déjà en minuscules''')
+open(p,'w',encoding='utf-8').write(s)
+EOF
+grep -n "as number\|undefined\|verifierCompte\|LONGUEUR_MAX_SAISIE caract" src/brique1-recherche/levenshtein.ts; npm run format >/dev/null 2>&1; npm run verifier 2>&1 | grep -E "error|✖|ℹ (tests|pass|fail)|levenshtein|all files|Checked|Found" 
+```
+
+Résultat :
+
+```
+53:  // fin est ignorée sans erreur (une lecture rend undefined) : sans ce test,
+54:  // un second mot trop long donnerait une distance fausse ou undefined. On
+239:        dernier !== undefined &&
+Checked 37 files in 13ms. No fixes applied.
+ℹ tests 353
+ℹ pass 353
+ℹ fail 0
+ℹ   levenshtein.ts     | 100.00 |   100.00 |  100.00 | 
+ℹ all files            |  98.74 |    96.27 |   99.28 |
+```
+
+### Outil : Bash
+
+```bash
+cd "<cours>/nuit-blanche-studio/.claude/worktrees/issue-3" && git status --short && git diff --stat && git add src/brique1-recherche/levenshtein.ts && git commit -q -F - <<'EOF'
+fix(brique1): distance juste sur des mots longs, champs lus une seule fois
+
+Les deux rangées s'agrandissent quand le second mot les dépasse (un tableau
+typé ignore une écriture hors bornes) ; la fabrique lit id et pseudo une
+seule fois et range les valeurs vérifiées.
+
+Closes #24
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push -q 2>&1 | tail -2; git log --oneline -3; git status -sb | head -1
+```
+
+Résultat :
+
+```
+ M src/brique1-recherche/levenshtein.ts
+ src/brique1-recherche/levenshtein.ts | 57 +++++++++++++++++++++++-------------
+ 1 file changed, 36 insertions(+), 21 deletions(-)
+2b4bdda fix(brique1): distance juste sur des mots longs, champs lus une seule fois
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+## fix/24-brique1-distance-longue...origin/fix/24-brique1-distance-longue
+```
+
+### Réponse de l'agent (15:36:40 UTC)
+
+L'issue #24 est corrigée : les six tests rouges passent sans avoir été modifiés, `npm run verifier` est vert, et le commit est poussé sur `fix/24-brique1-distance-longue`.
+
+## `git log --oneline -3`
+```
+2b4bdda fix(brique1): distance juste sur des mots longs, champs lus une seule fois
+cb90950 test(brique1): distance sur des mots longs, champ lu une seule fois
+af7a514 Fusion de la PR #22 : générateur des briques 1 et 2, comptes, recherches, minuteries (#7)
+```
+Le pied du message porte `Closes #24` et la même ligne `Co-Authored-By` qu'avant. Commit fait avec l'identité par défaut du dépôt. Seul fichier touché : `src/brique1-recherche/levenshtein.ts`.
+
+## Sortie de `npm run verifier`
+- Lint : 37 fichiers vérifiés, rien à corriger. `tsc` : aucune erreur.
+- Tests : 353 au total, 353 réussis, 0 en échec.
+- Couverture de `levenshtein.ts` : 100 % des lignes, 100 % des branches, 100 % des fonctions. Sur tout le projet : 98,74 % des lignes, 96,27 % des branches, 99,28 % des fonctions.
+
+## Ce qui a changé dans `levenshtein.ts`
+1. **Distance juste sur des mots longs.** Au début de `distanceLevenshtein`, si le second mot ne tient pas dans les rangées, on alloue deux nouvelles rangées de cette taille. Elles restent ensuite pour les appels suivants. Le commentaire explique pourquoi : un tableau typé ne grandit pas tout seul, et une écriture au-delà de sa fin est ignorée sans erreur. La phrase qui bornait les deux mots à 32 caractères dit maintenant « de n'importe quelle longueur ».
+2. **Champs lus une seule fois.** `verifierCompte` est remplacée par `lireCompte(compte, indice)`. Elle lit `id` et `pseudo` une seule fois dans des variables, les vérifie dans le même ordre avec les mêmes messages, et rend `{ id, pseudo, minuscule }` à partir de ces valeurs-là. La fabrique se contente de `entrees.push(lireCompte(comptes[i], i))`.
+3. **`noUncheckedIndexedAccess`.** Les trois `as number` et la garde `voisin === undefined` sont retirés : ils ne protégeaient rien. J'ai gardé `dernier !== undefined` : tant que les 10 places ne sont pas remplies, `meilleurs[9]` est vraiment vide, et ce test est ce qui l'empêche de planter.
+
+## Coût du correctif dans le chemin chaud
+Une seule comparaison d'entiers par appel de la distance. La recherche passe toujours un pseudo (16 caractères au plus) en second mot, et les rangées font déjà 33 cases au départ. Elles ne sont donc jamais réallouées pendant une recherche. La lecture unique des champs se fait dans la fabrique, une seule fois et hors du tour : la recherche n'en paie rien.

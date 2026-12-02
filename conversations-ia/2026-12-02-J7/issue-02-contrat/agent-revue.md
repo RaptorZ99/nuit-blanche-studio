@@ -124,10 +124,10 @@ b16c775 Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-v
  29 files changed, 2783 insertions(+), 1 deletion(-)
 title:	Contrat entre les briques, fonctions vides et commande unique
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
-assignees:	RaptorZ99 (Louisscrf)
+assignees:	RaptorZ99 ([nom affiché])
 projects:	
 milestone:	
 issue-type:	
@@ -148,8 +148,8 @@ Un contrat écrit, une fonction vide pour tout ce qui reste à écrire, et la co
 
 ## Critères d'acceptation
 
-- `src/contrat.ts` : un type par sorte d'objet de la section « Les données » du cahier des charges, les types des résultats, la signature de chaque brique, les 
-[… 5277 caractères coupés à l'export]
+- `src/contrat.ts` : un type par sorte d'objet de la section « Les données » du cahier des charges, les types des résultats, la signature de chaque briq
+[… 5285 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

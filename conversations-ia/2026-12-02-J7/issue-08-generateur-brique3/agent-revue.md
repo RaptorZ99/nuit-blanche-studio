@@ -86,7 +86,7 @@ Résultat :
 ```
 title:	feat(generateur): carte et demandes de chemin
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	
 assignees:	
 reviewers:	
@@ -130,7 +130,7 @@ Closes #8
 
 title:	Générateur, petite échelle : carte et demandes de chemin
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 3
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -150,10 +150,8 @@ Ticket du sprint 1 (`FICHE_DE_CADRAGE.md` §5) : « Le générateur, échelle pe
 
 ## Objectif
 
-Les données de la brique 3 à la petite échelle : la carte et les demandes de chemin.
-
-## Cr
-[… 3407 caractères coupés à l'export]
+Les données de la brique 3 à la petite échelle : la carte et les demandes de chemin
+[… 3415 caractères coupés à l'export]
 ```
 
 ### Outil : Bash

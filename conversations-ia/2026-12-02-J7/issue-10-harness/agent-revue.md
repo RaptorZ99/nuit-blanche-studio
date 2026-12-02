@@ -82,7 +82,7 @@ Résultat :
 
 title:	Harness des ateliers repris dans bench/
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	commun
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -108,8 +108,8 @@ Le harness du cours, adapté et compris : échauffement, répétitions, résulta
 
 - `bench/harness.ts` respecte `src/contrat.ts` sans le modifier et reprend le harness des ateliers (`../efrei-logistique-perf/bench/harness.ts`) en ne gardant que ce qui sert au projet.
 - Il offre : mesurer une fonction (échauffement, répétitions, résultat consommé pour que le moteur ne supprime pas le calcul, ramasse-miettes forcé entre les séries quand `--expose-gc` est là), calculer la médiane et le 95e centile d'une série, écrire un CSV.
-- `npm run bench` mesure une fonction vide et écrit un CSV dans `bench/resultats/`. Lancé sans `--expose-gc`, le harness le dit clairement
-[… 2802 caractères coupés à l'export]
+- `npm run bench` mesure une fonction vide et écrit un CSV dans `bench/resultats/`. Lancé sans `--expose-gc`, le harness le dit claire
+[… 2810 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
@@ -816,9 +816,9 @@ Résultat :
 
 ```
 total 0
-drwxr-xr-x  3 Workingplace  staff   96  2 déc.  15:56 .
-drwxr-xr-x  5 Workingplace  staff  160  2 déc.  15:53 ..
--rw-r--r--  1 Workingplace  staff    0  2 déc.  15:45 .gitkeep
+drwxr-xr-x  3 ~  staff   96  2 déc.  15:56 .
+drwxr-xr-x  5 ~  staff  160  2 déc.  15:53 ..
+-rw-r--r--  1 ~  staff    0  2 déc.  15:45 .gitkeep
 bench/resultats/.gitkeep
 RaptorZ99	COMMENTED	2026-12-02T14:57:26Z	**Verdict de l'agent relecteur : CHANGEMENTS DEMANDÉS**\n\nRel
 ```

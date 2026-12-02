@@ -84,7 +84,7 @@ Résultat :
 b16c775 RaptorZ99 <[adresse masquée]> Merge remote-tracking branch 'origin/main' into feat/2-contrat-briques-vides
 26594fa RaptorZ99 <[adresse masquée]> feat(contrat): contrat des briques, aléa à graine, fonctions vides
 95bcc25 RaptorZ99 <[adresse masquée]> fix(socle): couverture comptée sur le code, pas sur les commentaires
-acaa147 Louisscrf <148712071+RaptorZ99@users.noreply.github.com> Fusion de la PR #13 : socle TypeScript, npm test, règles de contribution et CI (#1)
+acaa147 [nom affiché] <148712071+RaptorZ99@users.noreply.github.com> Fusion de la PR #13 : socle TypeScript, npm test, règles de contribution et CI (#1)
 commit 1876fb1e0503a57d15b4a03fe22f09f10323c4dd
     test(brique3): instance de référence, cas limites et méthode naïve
     
@@ -119,7 +119,7 @@ dijkstra.ts
 index.ts
 title:	Brique 3 : instance de référence, puis Dijkstra avec tas
 state:	OPEN
-author:	RaptorZ99 (Louisscrf)
+author:	RaptorZ99 ([nom affiché])
 labels:	brique 3
 comments:	0
 assignees:	AlexandreDuro (Alexandre Duro)
@@ -135,8 +135,8 @@ number:	5
 --
 ## Contexte
 
-Brique 3, « Faire poursuivre les joueurs par les monstres » (`FICHE_DE_CADRAGE.md` §4). Ticket du sprint 1 : « L'instance de référence de la brique 3 et son test », fini quand « les coûts attendus sont calculés à la main
-[… 2818 caractères coupés à l'export]
+Brique 3, « Faire poursuivre les joueurs par les monstres » (`FICHE_DE_CADRAGE.md` §4). Ticket du sprint 1 : « L'instance de référence de la brique 3 et son test », fini quand « les coûts attendus sont calculés à
+[… 2826 caractères coupés à l'export]
 ```
 
 ### Outil : Bash
