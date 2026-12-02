@@ -19,7 +19,7 @@ Issues #3 (PR #18) et #7 (PR #22).
 - Gardé : un petit tableau trié de 10 places au lieu d'un tri des 50 000 comptes ; les syllabes et les décorations du prototype ; des parts de saisies exactes ; les cas limites posés à la main (comptes 0 et 1).
 - Rejeté : une borne d'arrêt ou un filtre par longueur (hors cadrage) ; choisir des pseudos qui avantagent « Kraken » dans l'instance ; comparer toutes les paires de pseudos dans le test du générateur (plus d'un milliard), remplacé par des gabarits.
 - Une erreur de l'IA trouvée : avec l'unicité sans tenir compte de la casse, les syllabes du prototype ne suffisent pas pour les pseudos nus (66,5 % de décorés à la petite échelle, 99,5 % à la grande). À dire aussi à l'oral : la saisie « Kraken » ne place `xX_Kraken_Xx` que 8e (distance 6), c'est la limite de Levenshtein pur, pas une faute ; 11 des 56 saisies avec faute ne diffèrent que par la casse et gonflent le rappel.
-- Revue finale : le bon compte est dans les 10 propositions pour 56 saisies avec faute sur 56, et 45 sur 45 hors simples fautes de majuscule. Une recherche prend environ 34 ms pour un budget de 5 ms, comme la fiche le prédisait. Issue #24 : `distanceLevenshtein` rendait `undefined` sans erreur au-delà de 32 caractères.
+- Revue finale : le bon compte est dans les 10 propositions pour 56 saisies avec faute sur 56, et 45 sur 45 hors simples fautes de majuscule. Une recherche prend environ 34 ms pour un budget de 5 ms, comme la fiche le prédisait. Issue #24 : `distanceLevenshtein` rendait `undefined` sans erreur au-delà de 32 caractères ; corrigée par la PR #32.
 
 ## Brique 2 - les minuteries
 
@@ -61,6 +61,14 @@ Le socle (issue #1, PR #13), le contrat (issue #2, PR #17), le harness (issue #1
 - Une erreur de l'IA trouvée : la couverture a été mal réglée deux fois (détail plus bas). La somme de contrôle donnée par l'orchestrateur pour la boucle ne voyait pas un 0 en tête. Dans le harness, `map` sautait les trous d'un tableau, donc une case vide s'écrivait en silence « 1;;3 ».
 - Premier lancement de bout en bout (issue #11, clone neuf, 16h27) : `npm run tout -- petite` va de la génération aux CSV en 18 secondes. Ce n'est pas une mesure officielle : la machine était chargée par d'autres agents. 95e centile sur 400 tours, médiane de 5 rejeux : recherches 32,3 ms pour 5 ms (ne tient pas : 79 des 80 tours avec une recherche dépassent) ; minuteries 0,11 ms pour 5 ms ; chemins 1,6 ms pour 20 ms ; transferts 0,006 ms pour 5 ms. Les empreintes des données, fabriquées sur macOS, sont revérifiées sous Linux par le job de CI `commande-unique`, qui passe.
 
+La boucle des tours et la commande unique (issue #11, PR #23), en détail :
+
+- Demandé : la boucle, le chargement validé des données, le bilan des rejeux, la commande unique, le job de CI.
+- Gardé : un curseur par fichier ; la préparation hors chronomètre ; la médiane de cinq rejeux, puis le 95e centile sur les tours ; les empreintes de référence revérifiées sous Linux.
+- Rejeté : un mécanisme générique de validation par schéma, remplacé par de petites fonctions par champ ; un faux tableau faute de données, quand le générateur n'était pas encore fusionné.
+- Une erreur de l'IA trouvée : la formule de somme de contrôle donnée par l'orchestrateur ne voyait pas un 0 en tête ; le tableau disait « tour : tient » à côté d'une brique qui ne tenait pas ; un identifiant de coffre en double remplaçait le coffre sans rien dire.
+- Relecture (effort xhigh) : la commande relancée depuis un clone neuf (18 secondes, code de sortie 0) ; chaque donnée rejouée une seule fois (80 recherches, 63 514 événements, 8 000 chemins, 200 transferts) ; 28 fichiers de données cassés à la main. Quatre retouches faites avant la fusion : plus de « tient » pour la somme quand une brique déborde, identifiants en double refusés au chargement, `npm ci` dans le README, empreintes revérifiées après la commande.
+
 ## La revue finale (2 décembre 2026, 16h25 à 16h32)
 
 Un agent testeur (Claude Opus 5.5, effort xhigh) a essayé de casser `main` sur un clone neuf.
@@ -69,7 +77,7 @@ Un agent testeur (Claude Opus 5.5, effort xhigh) a essayé de casser `main` sur 
 - Critères vérifiés sur la petite échelle, graine 2026 (justesse seulement, pas de mesure de temps officielle) : brique 1, 56 sur 56 ; brique 2, aucun déclenchement faux sur 35 761 ; brique 3, aucun écart sur 1 029 chemins ; brique 4, 195 sur 200 (97,5 %).
 - Reproductibilité : mêmes empreintes dans deux processus, y compris avec un autre fuseau horaire et une autre langue du système.
 - Chaque constat est devenu une issue, avec l'étiquette « revue finale » :
-  - #24, brique 1, `distanceLevenshtein` au-delà de 32 caractères : corrigée aujourd'hui (en cours) ;
+  - #24, brique 1, `distanceLevenshtein` au-delà de 32 caractères : corrigée aujourd'hui (PR #32, relue : 30 000 couples de 0 à 200 caractères comparés à une table naïve, aucune allocation de plus dans la recherche) ;
   - #25, README, l'enclume de 60 kg pour des objets « de 0,1 à 35 kg » : corrigée aujourd'hui, dans la PR #23 ;
   - #26, couverture au seuil global : sprint 2 (Louis) ;
   - #27, critère de 95 % de la brique 4 porté par les coffres emportés en entier : sprint 4 (Maxime) ;
