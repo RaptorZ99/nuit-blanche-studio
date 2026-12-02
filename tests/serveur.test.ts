@@ -948,4 +948,30 @@ describe("chargerDonnees", () => {
       leveDonnees(() => chargerDonnees(dossier), TypeError, FICHIERS.carte);
     });
   });
+
+  // Un identifiant en double : sans contrôle, le second coffre remplacerait le
+  // premier dans la table de la boucle, et la demande recevrait le mauvais coffre.
+  test("un identifiant de coffre en double : RangeError qui nomme les deux éléments", () => {
+    // Les coffres 7 (élément 0) et 3 (élément 1), puis une copie du coffre 3 renumérotée 7.
+    const coffres = [...DONNEES.coffres, { ...DONNEES.coffres[1], id: 7 }];
+    avecDossier({ coffres: JSON.stringify(coffres) }, (dossier) => {
+      leveDonnees(
+        () => chargerDonnees(dossier),
+        RangeError,
+        `${FICHIERS.coffres}, élément 2 : l'identifiant 7 est déjà pris par l'élément 0`,
+      );
+    });
+  });
+
+  test("un identifiant de compte en double : RangeError qui nomme les deux éléments", () => {
+    // Les comptes 0, 1, 2, puis un quatrième compte qui reprend l'identifiant 1.
+    const comptes = [...DONNEES.comptes, { id: 1, pseudo: "Doublon" }];
+    avecDossier({ comptes: JSON.stringify(comptes) }, (dossier) => {
+      leveDonnees(
+        () => chargerDonnees(dossier),
+        RangeError,
+        `${FICHIERS.comptes}, élément 3 : l'identifiant 1 est déjà pris par l'élément 1`,
+      );
+    });
+  });
 });
