@@ -24,7 +24,6 @@ import {
   RACINE,
   versJson,
 } from "../bench/generer.ts";
-import { aImplementer } from "../src/a-implementer.ts";
 import { FICHIERS, VOLUMES, type Volumes } from "../src/contrat.ts";
 
 const TEMPORAIRE = mkdtempSync(join(tmpdir(), "nbs-generer-"));
@@ -81,6 +80,16 @@ function fauxGenerateurs(recu: { premierTirage: Record<string, number>; volumes:
 /** De faux modules quand on n'a pas besoin de savoir ce qu'ils ont reçu. */
 function faux(): Generateurs {
   return fauxGenerateurs({ premierTirage: {}, volumes: [] });
+}
+
+/**
+ * Un faux module de générateur qui lève toujours la même erreur : la commande
+ * doit s'arrêter dessus et l'afficher telle quelle.
+ */
+function enPanne(message: string): () => never {
+  return () => {
+    throw new Error(message);
+  };
 }
 
 /** Une sortie qui retient ce qu'on lui écrit, à la place de la console. */
@@ -145,10 +154,10 @@ describe("fabriquerDonnees", () => {
     assert.deepEqual(Object.keys(donnees).sort(), Object.keys(FICHIERS).sort());
   });
 
-  test("un module vide arrête tout en nommant son issue", () => {
-    const generateurs = { ...faux(), brique3: aImplementer("Générateur brique 3", 8) };
+  test("un module qui lève une erreur arrête tout, l'erreur telle quelle", () => {
+    const generateurs = { ...faux(), brique3: enPanne("Générateur brique 3 : panne") };
     assert.throws(() => fabriquerDonnees(2026, PETITE, generateurs), {
-      message: "Générateur brique 3 : à implémenter (issue #8)",
+      message: "Générateur brique 3 : panne",
     });
   });
 });
@@ -240,18 +249,18 @@ describe("principal, la commande npm run generer", () => {
     }
   });
 
-  test("un module vide arrête la commande en nommant l'issue, sans trace de pile", () => {
+  test("un module qui lève une erreur arrête la commande, sans trace de pile", () => {
     const racine = dossierNeuf();
     const signaler = sortie();
     const code = principal(["2026", "petite"], {
-      generateurs: { ...faux(), brique1: aImplementer("Générateur brique 1", 7) },
+      generateurs: { ...faux(), brique1: enPanne("Générateur brique 1 : panne") },
       racine,
       afficher: () => {},
       signaler: signaler.ecrire,
     });
     assert.equal(code, 1);
     const texte = signaler.lignes.join("\n");
-    assert.match(texte, /Générateur brique 1 : à implémenter \(issue #7\)/);
+    assert.match(texte, /Générateur brique 1 : panne/);
     assert.doesNotMatch(texte, /\n\s+at /);
     assert.equal(existsSync(join(racine, "data")), false);
   });
