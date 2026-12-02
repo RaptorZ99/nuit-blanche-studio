@@ -375,9 +375,9 @@ export function fabriquerEtapes(
 /**
  * Lance les étapes une par une et s'arrête à la première qui lève.
  *
- * Une étape vide (« à implémenter (issue #n) ») n'est pas une panne : on
- * l'annonce comme « pas encore écrite », avec son numéro d'issue. Dans tous les
- * cas on affiche le message seul, jamais la trace de pile.
+ * On affiche le message seul, jamais la trace de pile : le message dit déjà
+ * quel fichier ou quelle brique est en faute (« Données : … », « Boucle des
+ * tours : … »).
  *
  * @param etapes les étapes, dans l'ordre
  * @param afficher où annoncer chaque étape
@@ -395,13 +395,7 @@ export function enchainer(
     try {
       etape.lancer();
     } catch (erreur) {
-      const message = messageDe(erreur);
-      const issue = /à implémenter \(issue #(\d+)\)/.exec(message);
-      signaler(
-        issue
-          ? `étape « ${etape.nom} » pas encore écrite (issue #${issue[1]}) : ${message}`
-          : `étape « ${etape.nom} » arrêtée : ${message}`,
-      );
+      signaler(`étape « ${etape.nom} » arrêtée : ${messageDe(erreur)}`);
       return 1;
     }
   }

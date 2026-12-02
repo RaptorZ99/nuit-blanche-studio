@@ -191,23 +191,6 @@ describe("enchainer", () => {
     assert.doesNotMatch(texte, /\n\s+at /);
   });
 
-  test("une étape vide s'affiche avec son numéro d'issue", () => {
-    const signaler = sortie();
-    const etapes: Etape[] = [
-      {
-        nom: "mesures",
-        lancer: () => {
-          throw new Error("Brique 4 : à implémenter (issue #6)");
-        },
-      },
-    ];
-    assert.equal(
-      enchainer(etapes, () => {}, signaler.ecrire),
-      1,
-    );
-    assert.match(signaler.lignes.join("\n"), /« mesures » pas encore écrite \(issue #6\)/);
-  });
-
   test("une erreur qui n'est pas une Error s'affiche aussi", () => {
     const signaler = sortie();
     const etapes: Etape[] = [
