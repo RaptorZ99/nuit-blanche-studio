@@ -18,9 +18,10 @@ import {
 
 // Les deux rangées de la table de Levenshtein, allouées une seule fois pour tout
 // le module et réutilisées à chaque distance : 50 000 distances par recherche
-// ne doivent pas créer 100 000 petits tableaux. Leur taille suffit pour un mot
-// de LONGUEUR_MAX_SAISIE caractères, la plus longue chaîne qu'on leur passe
-// (une saisie fait au plus 32 caractères, un pseudo au plus 16).
+// ne doivent pas créer 100 000 petits tableaux. Elles ont une case par lettre
+// du second mot, plus une. Leur taille de départ suffit à la recherche, qui leur
+// passe un pseudo (16 caractères au plus) ; distanceLevenshtein les agrandit si
+// on lui donne un second mot plus long.
 let rangeePrecedente = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
 let rangeeCourante = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
 
@@ -37,16 +38,27 @@ let rangeeCourante = new Int32Array(LONGUEUR_MAX_SAISIE + 1);
  * Les lettres se comparent telles quelles : c'est à l'appelant de mettre les
  * deux mots en minuscules.
  *
- * @param a le premier mot, au plus LONGUEUR_MAX_SAISIE caractères
- * @param b le second mot, au plus LONGUEUR_MAX_SAISIE caractères
+ * @param a le premier mot, de n'importe quelle longueur
+ * @param b le second mot, de n'importe quelle longueur
  * @returns la distance, entier de 0 à max(a.length, b.length)
  *
  * Complexité : O(a × b) en temps pour deux mots de longueurs a et b (une case
- * par couple de lettres), O(b) en mémoire, déjà allouée.
+ * par couple de lettres), O(b) en mémoire, déjà allouée dans le cas courant.
  */
 export function distanceLevenshtein(a: string, b: string): number {
   const longueurA = a.length;
   const longueurB = b.length;
+
+  // Un tableau typé ne grandit pas tout seul, et une écriture au-delà de sa
+  // fin est ignorée sans erreur (une lecture rend undefined) : sans ce test,
+  // un second mot trop long donnerait une distance fausse ou undefined. On
+  // agrandit donc les deux rangées, une fois, à la taille du mot. Dans la
+  // recherche, le second mot est un pseudo de 16 caractères au plus : ce test
+  // ne coûte qu'une comparaison par distance et n'alloue jamais rien.
+  if (longueurB + 1 > rangeePrecedente.length) {
+    rangeePrecedente = new Int32Array(longueurB + 1);
+    rangeeCourante = new Int32Array(longueurB + 1);
+  }
 
   // Rangée 0 : passer du mot vide aux j premières lettres de b coûte j ajouts.
   for (let j = 0; j <= longueurB; j++) {
@@ -58,13 +70,11 @@ export function distanceLevenshtein(a: string, b: string): number {
     // Les trois voisines de la case (i, j) : en haut (i - 1, j), à gauche
     // (i, j - 1) et en diagonale (i - 1, j - 1). On garde la gauche et la
     // diagonale dans des variables ; seule celle du haut se lit dans la rangée.
-    // Les indices restent entre 0 et longueurB, ce que TypeScript ne sait pas
-    // prouver : d'où le « as number ».
-    let diagonale = rangeePrecedente[0] as number;
+    let diagonale = rangeePrecedente[0];
     let gauche = i; // colonne 0 : passer des i premières lettres de a au mot vide coûte i retraits
     rangeeCourante[0] = gauche;
     for (let j = 1; j <= longueurB; j++) {
-      const haut = rangeePrecedente[j] as number;
+      const haut = rangeePrecedente[j];
       const remplacement = diagonale + (lettreA === b.charCodeAt(j - 1) ? 0 : 1);
       const valeur = Math.min(remplacement, haut + 1, gauche + 1); // remplacer, retirer, ajouter
       rangeeCourante[j] = valeur;
@@ -78,22 +88,28 @@ export function distanceLevenshtein(a: string, b: string): number {
     rangeeCourante = echange;
   }
 
-  return rangeePrecedente[longueurB] as number;
+  return rangeePrecedente[longueurB];
 }
 
 /**
- * Vérifie un compte reçu par la fabrique et lève l'erreur du contrat s'il est
- * mal formé. Les champs se vérifient dans l'ordre (l'objet, puis l'id, puis le
- * pseudo), pour que la première faute donne l'erreur.
+ * Lit et vérifie un compte reçu par la fabrique, et rend ce que le chercheur
+ * en garde. Lève l'erreur du contrat s'il est mal formé. Les champs se
+ * vérifient dans l'ordre (l'objet, puis l'id, puis le pseudo), pour que la
+ * première faute donne l'erreur.
+ *
+ * Chaque champ est lu une seule fois, dans une variable : c'est cette valeur-là
+ * qu'on vérifie et qu'on range. Un champ relu plus tard pourrait avoir changé
+ * (un accesseur, par exemple) et faire entrer une valeur jamais vérifiée.
  *
  * @param compte la valeur trouvée dans le tableau des comptes
  * @param indice sa position dans le tableau, citée dans le message
+ * @returns l'id, le pseudo et le pseudo en minuscules, tels que vérifiés
  * @throws TypeError ou RangeError, avec un message qui commence par
  *   « Brique 1 : le compte d'indice <indice> »
  *
  * Complexité : O(1) (un pseudo fait au plus 16 caractères).
  */
-function verifierCompte(compte: unknown, indice: number): asserts compte is Compte {
+function lireCompte(compte: unknown, indice: number): Entree {
   const debut = `Brique 1 : le compte d'indice ${indice}`;
   if (typeof compte !== "object" || compte === null) {
     throw new TypeError(`${debut} n'est pas un objet (reçu : ${String(compte)})`);
@@ -113,6 +129,7 @@ function verifierCompte(compte: unknown, indice: number): asserts compte is Comp
       `${debut} a un pseudo qui n'a pas la forme permise, de 3 à 16 lettres sans accent, chiffres ou tirets bas (reçu : "${pseudo}")`,
     );
   }
+  return { id, pseudo, minuscule: pseudo.toLowerCase() };
 }
 
 /** Un compte tel que le chercheur le range : son pseudo en minuscules est calculé une fois. */
@@ -152,8 +169,8 @@ function passeAvant(distanceA: number, a: Entree, distanceB: number, b: Entree):
  * et rend l'objet qui cherche une saisie (voir CreerChercheurDePseudo dans le
  * contrat).
  *
- * Elle vérifie les comptes une seule fois, dans l'ordre des indices (la
- * première faute trouvée donne l'erreur), puis range chaque compte avec son
+ * Elle lit et vérifie les comptes une seule fois, dans l'ordre des indices (la
+ * première faute trouvée donne l'erreur), et range chaque compte avec son
  * pseudo déjà en minuscules : la recherche n'a plus qu'à calculer des
  * distances. Le tableau reçu n'est jamais modifié : on en fait une copie.
  *
@@ -171,9 +188,7 @@ export function creerChercheurLevenshtein(comptes: readonly Compte[]): Chercheur
 
   const entrees: Entree[] = [];
   for (let i = 0; i < comptes.length; i++) {
-    const compte: unknown = comptes[i];
-    verifierCompte(compte, i);
-    entrees.push({ id: compte.id, pseudo: compte.pseudo, minuscule: compte.pseudo.toLowerCase() });
+    entrees.push(lireCompte(comptes[i], i));
   }
 
   /**
@@ -234,7 +249,7 @@ export function creerChercheurLevenshtein(comptes: readonly Compte[]): Chercheur
       let place = meilleurs.length - 1;
       while (place > 0) {
         const voisin = meilleurs[place - 1];
-        if (voisin === undefined || !passeAvant(distance, entree, voisin.distance, voisin.entree)) {
+        if (!passeAvant(distance, entree, voisin.distance, voisin.entree)) {
           break;
         }
         meilleurs[place] = voisin;
