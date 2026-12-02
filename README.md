@@ -7,13 +7,13 @@ La question du client : « Jusqu'à combien de joueurs connectés en même temps
 ## La commande unique
 
 ```
-npm install
+npm ci
 npm run tout -- petite
 ```
 
 Elle génère les données de l'échelle avec la graine 2026, lance les tests des instances de référence, mesure les quatre briques puis le tour complet, et écrit les CSV dans `bench/resultats/`. La petite échelle tourne en moins de dix minutes. Les deux autres échelles, `moyenne` et `grande`, sont prévues au sprint 2 : pour l'instant, la commande les refuse.
 
-**Ce qui marche ce soir (2 décembre 2026).** La petite échelle, avec l'approche A de chaque brique (Levenshtein en force brute, tas binaire, Dijkstra avec tas, glouton par ratio), de la génération aux CSV : la commande génère `data/petite/`, lance `npm test`, rejoue les 400 tours une fois pour chauffer puis cinq fois en les chronométrant, et affiche pour chaque brique et pour les quatre ensemble (budget 35 ms) la médiane, le 95e centile, le maximum, le nombre de tours au-dessus du budget et le verdict. Elle doit être lancée par `npm run tout` (Node avec `--expose-gc`), sinon elle refuse de mesurer. Un fichier de données absent ou mal formé l'arrête avec un message qui nomme le fichier.
+**Ce qui marche ce soir (2 décembre 2026).** La petite échelle, avec l'approche A de chaque brique (Levenshtein en force brute, tas binaire, Dijkstra avec tas, glouton par ratio), de la génération aux CSV : la commande génère `data/petite/`, lance `npm test`, rejoue les 400 tours une fois pour chauffer puis cinq fois en les chronométrant, et affiche pour chaque brique et pour les quatre ensemble (budget 35 ms) la médiane, le 95e centile, le maximum, le nombre de tours au-dessus du budget et le verdict. Elle doit être lancée par `npm run tout` (Node avec `--expose-gc`), sinon elle refuse de mesurer. Un fichier de données absent ou mal formé l'arrête avec un message qui nomme le fichier. La commande régénère `data/petite/` à chaque lancement : un fichier modifié à la main avant le lancement est écrasé.
 
 **Ce qui ne marche pas encore.** `npm run tout -- moyenne` et `npm run tout -- grande` : leurs volumes sont prévus au sprint 2, la commande les refuse. Les autres approches de chaque brique viennent aux sprints suivants. Ce lancement n'est donc pas encore la réponse au client.
 
@@ -67,7 +67,7 @@ Ce qui rend les données réalistes :
 - Les pseudos sont faits de syllabes de jeu, souvent décorés (chiffres, tirets bas, xX_..._Xx), et beaucoup se ressemblent à une lettre près. Les saisies : 70 % avec une faute (lettre oubliée, en trop, remplacée, deux lettres inversées, majuscule), 20 % exactes, 10 % introuvables.
 - Les minuteries : la moitié sont des recharges courtes (2 à 30 secondes), un tiers des effets (30 secondes à 5 minutes), le reste des réapparitions (1 à 10 minutes) et quelques remises à zéro quotidiennes. À chaque tour, 60 % des minuteries déclenchées sont réarmées, une minuterie sur 1 000 est reportée et une sur 5 000 est annulée.
 - La carte : environ un tiers de cases infranchissables (eau et montagne), des marais au bord de l'eau, quelques îles. Le joueur poursuivi est à moins de 30 cases de son monstre.
-- Les coffres de banque : des objets de 0,1 à 35 kg ; 60 % communs, 28 % rares, 10 % épiques, 2 % légendaires. La valeur de revente vaut le poids multiplié par un coefficient de rareté et par un tirage à part pour chaque ville : elle n'est donc jamais égale au poids. Les montures : 30 % sac seul (50 kg), 35 % cheval (200 kg), 25 % mule (450 kg), 10 % bœuf de trait (1 550 kg).
+- Les coffres de banque : des objets de 0,1 à 35 kg, sauf une enclume de 60 kg posée exprès pour le cas limite « un objet plus lourd que l'inventaire » (le plus petit inventaire, le sac seul, porte 50 kg) ; 60 % communs, 28 % rares, 10 % épiques, 2 % légendaires. La valeur de revente vaut le poids multiplié par un coefficient de rareté et par un tirage à part pour chaque ville : elle n'est donc jamais égale au poids. Les montures : 30 % sac seul (50 kg), 35 % cheval (200 kg), 25 % mule (450 kg), 10 % bœuf de trait (1 550 kg).
 
 Les cas limites, présents dès la petite échelle :
 
