@@ -19,6 +19,7 @@ Issues #3 (PR #18) et #7 (PR #22).
 - Gardé : un petit tableau trié de 10 places au lieu d'un tri des 50 000 comptes ; les syllabes et les décorations du prototype ; des parts de saisies exactes ; les cas limites posés à la main (comptes 0 et 1).
 - Rejeté : une borne d'arrêt ou un filtre par longueur (hors cadrage) ; choisir des pseudos qui avantagent « Kraken » dans l'instance ; comparer toutes les paires de pseudos dans le test du générateur (plus d'un milliard), remplacé par des gabarits.
 - Une erreur de l'IA trouvée : avec l'unicité sans tenir compte de la casse, les syllabes du prototype ne suffisent pas pour les pseudos nus (66,5 % de décorés à la petite échelle, 99,5 % à la grande). À dire aussi à l'oral : la saisie « Kraken » ne place `xX_Kraken_Xx` que 8e (distance 6), c'est la limite de Levenshtein pur, pas une faute ; 11 des 56 saisies avec faute ne diffèrent que par la casse et gonflent le rappel.
+- Revue finale : le bon compte est dans les 10 propositions pour 56 saisies avec faute sur 56, et 45 sur 45 hors simples fautes de majuscule. Une recherche prend environ 34 ms pour un budget de 5 ms, comme la fiche le prédisait. Issue #24 : `distanceLevenshtein` rendait `undefined` sans erreur au-delà de 32 caractères.
 
 ## Brique 2 - les minuteries
 
@@ -28,6 +29,7 @@ Issues #4 (PR #14) et #7 (PR #22).
 - Gardé : un tas en tableau avec ses deux fonctions de remontée et de descente, une table des minuteries en cours avec leur version et leur rang, sans compactage ; une histoire par minuterie tirée par loi géométrique. Le tas a passé 20 000 opérations aléatoires contre le modèle naïf sans un écart.
 - Rejeté : un compteur de versions propre à chaque minuterie, remplacé par un compteur commun pour qu'aucune version ne revienne ; simuler une file de minuteries dans le générateur.
 - Une erreur de l'IA trouvée : le contrat écrit par l'IA ne disait pas l'ordre des erreurs de `armer` et `reporter`, ni ce que rend le report d'une minuterie inconnue vers une échéance passée. Le relecteur a aussi trouvé `-0` accepté comme identifiant et rendu tel quel.
+- Revue finale : 400 tours rejoués avec la vraie brique, 63 514 événements, 35 761 déclenchements, aucun en avance, en retard ou en double par rapport à un modèle naïf.
 
 ## Brique 3 - la poursuite des monstres
 
@@ -37,6 +39,7 @@ Issues #5 (PR #19) et #8 (PR #21).
 - Gardé : la sortie immédiate sur une arrivée infranchissable ; le relief entièrement en entiers ; les quantiles (33,0 % de cases infranchissables) ; l'allègement proposé par la relecture (une case n'entre qu'une fois dans le tas), vérifié contre une méthode naïve sur 54 240 recherches.
 - Rejeté : une liste d'adjacence ; le remplissage du tableau des coûts à chaque recherche ; les seuils fixes et le tirage dans un carré de 61 cases du prototype.
 - Une erreur de l'IA trouvée : un commentaire de Dijkstra disait qu'une case pouvait entrer deux fois dans le tas avec un meilleur coût. C'est impossible quand le coût d'un pas est celui de la case d'arrivée. Le relecteur l'a montré ; le tas est passé de 4 V + 1 à V places, et la mémoire à la grande échelle de 273 Mo à 88 Mo. À la petite échelle, 37 demandes sur 8 000 sont inatteignables.
+- Revue finale : les 8 000 chemins sont bien formés ; 1 029 vérifiés contre une méthode naïve, aucun écart ; les 37 demandes inatteignables sont toutes signalées.
 
 ## Brique 4 - les transferts entre villes
 
@@ -46,6 +49,7 @@ Issues #6 (PR #15) et #9 (PR #20).
 - Gardé : un tri par produits en croix sur des entiers (à ratio égal, la plus grande valeur puis le plus petit indice), une validation commune aux approches dans `valider.ts` ; les cas limites du générateur aux tours 0, 2, 4 et 6. Sur l'instance, le glouton rend 410 pièces d'or sur 550 (74,5 %).
 - Rejeté : des ratios en nombres à virgule (deux ratios égaux pourraient différer d'un arrondi) ; figer les identifiants des cas limites dans les tests du générateur.
 - Une erreur de l'IA trouvée : les produits en croix n'avaient pas de plafond sur les valeurs. Au-delà de 2^53, l'ordre était faussé sans aucune erreur. Le contrat plafonne maintenant le poids et la valeur. Le prototype bornait aussi le poids à 349 hg, alors que le README dit 35 kg (350 hg). Sur les 199 coffres non vides de la petite échelle, le glouton ne passe sous 95 % que sur 5 transferts, tous avec le sac seul.
+- Revue finale : 195 transferts sur 200 atteignent 95 % de la meilleure valeur (97,5 %), le critère est tenu. Mais quand le coffre ne rentre pas en entier, c'est 71 sur 76 (93,4 %) : issue #27. Issue #28 : objets de valeur nulle emportés, champs relus après la validation, tableau accepté comme `valeurs`.
 
 ## Les pièces communes
 
@@ -55,6 +59,24 @@ Le socle (issue #1, PR #13), le contrat (issue #2, PR #17), le harness (issue #1
 - Gardé : la couverture native de Node, gitleaks vérifié par empreinte, les actions de la CI épinglées ; pour le harness, l'échauffement, les répétitions, le résultat consommé, le ramasse-miettes forcé avant chaque répétition.
 - Rejeté : `@types/node` 26 (on garde la ligne 24 pour Node 24) ; l'option `noUncheckedIndexedAccess`, ajoutée sans demande puis retirée ; pour le harness, les sujets, les tailles croissantes, la mémoire et le protocole JSON du cours.
 - Une erreur de l'IA trouvée : la couverture a été mal réglée deux fois (détail plus bas). La somme de contrôle donnée par l'orchestrateur pour la boucle ne voyait pas un 0 en tête. Dans le harness, `map` sautait les trous d'un tableau, donc une case vide s'écrivait en silence « 1;;3 ».
+- Premier lancement de bout en bout (issue #11, clone neuf, 16h27) : `npm run tout -- petite` va de la génération aux CSV en 18 secondes. Ce n'est pas une mesure officielle : la machine était chargée par d'autres agents. 95e centile sur 400 tours, médiane de 5 rejeux : recherches 32,3 ms pour 5 ms (ne tient pas : 79 des 80 tours avec une recherche dépassent) ; minuteries 0,11 ms pour 5 ms ; chemins 1,6 ms pour 20 ms ; transferts 0,006 ms pour 5 ms. Les empreintes des données, fabriquées sur macOS, sont revérifiées sous Linux par le job de CI `commande-unique`, qui passe.
+
+## La revue finale (2 décembre 2026, 16h25 à 16h32)
+
+Un agent testeur (Claude Opus 5.5, effort xhigh) a essayé de casser `main` sur un clone neuf.
+
+- Verdict : aucun faux résultat ni plantage sur une entrée valide dans les quatre briques ; elles acceptent toutes les données du générateur. Le problème le plus grave : le backlog ne disait pas ce qui restait.
+- Critères vérifiés sur la petite échelle, graine 2026 (justesse seulement, pas de mesure de temps officielle) : brique 1, 56 sur 56 ; brique 2, aucun déclenchement faux sur 35 761 ; brique 3, aucun écart sur 1 029 chemins ; brique 4, 195 sur 200 (97,5 %).
+- Reproductibilité : mêmes empreintes dans deux processus, y compris avec un autre fuseau horaire et une autre langue du système.
+- Chaque constat est devenu une issue, avec l'étiquette « revue finale » :
+  - #24, brique 1, `distanceLevenshtein` au-delà de 32 caractères : corrigée aujourd'hui (en cours) ;
+  - #25, README, l'enclume de 60 kg pour des objets « de 0,1 à 35 kg » : corrigée aujourd'hui, dans la PR #23 ;
+  - #26, couverture au seuil global : sprint 2 (Louis) ;
+  - #27, critère de 95 % de la brique 4 porté par les coffres emportés en entier : sprint 4 (Maxime) ;
+  - #28, entrées de la brique 4 : sprint 4 (Maxime) ;
+  - #29, nom, précision et protocole des CSV du harness : sprint 2 (Alexandre) ;
+  - #30, graine du générateur et pseudos qui saturent : sprint 2 (Louis) ;
+  - #31, aucune relecture humaine exigée sur `main`, écart avec la fiche §6 : décision de l'équipe à la prochaine séance.
 
 ## La séance du 2 décembre 2026 : ce que l'IA a bien fait, ce qu'elle a mal fait
 
