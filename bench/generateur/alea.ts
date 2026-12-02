@@ -12,8 +12,9 @@
 // tirages : en changer un (tirer un nombre de plus) ne décale pas les tirages
 // des autres, et leurs fichiers ne bougent pas.
 //
-// Ce qu'on laisse : la loi normale et le choix pondéré du cours, dont le
-// contrat n'a pas besoin aujourd'hui.
+// Ce qu'on laisse : la loi normale du cours, dont le contrat n'a pas besoin.
+// Le choix pondéré, lui, est repris : les raretés (60, 28, 10, 2 %) et les
+// montures (30, 35, 25, 10 %) se tirent ainsi.
 
 import type { Alea } from "../../src/contrat.ts";
 
@@ -195,5 +196,51 @@ export function creerAlea(graine: number, flux: string): Alea {
     return copie;
   }
 
-  return { reel, entier, chance, choisir, melanger };
+  /**
+   * Une valeur tirée selon son poids : avec les poids [60, 28, 10, 2], la
+   * première sort 60 fois sur 100. Les poids n'ont pas besoin de faire 100.
+   *
+   * On aligne les poids bout à bout sur une règle de longueur « somme des
+   * poids », on tire un point sur cette règle, et on rend la valeur dont le
+   * morceau contient le point. Un poids nul a un morceau vide : sa valeur ne
+   * sort jamais. Si l'arrondi des réels faisait dépasser le point au-delà du
+   * dernier morceau, on rend la dernière valeur de poids non nul.
+   *
+   * @param valeurs les valeurs possibles
+   * @param poids un poids par valeur, nombre fini d'au moins 0, dans le même ordre
+   * @throws TypeError si l'un n'est pas un tableau ou si un poids n'est pas un
+   * nombre ; RangeError si les longueurs diffèrent, si un poids est négatif ou
+   * infini (NaN compris), ou si la somme des poids est nulle (liste vide comprise)
+   * Complexité : O(n) ; un seul tirage.
+   */
+  function choisirPondere<T>(valeurs: readonly T[], poids: readonly number[]): T {
+    verifierListe(valeurs);
+    verifierListe(poids);
+    if (valeurs.length !== poids.length) {
+      throw new RangeError("Aléa : les valeurs et les poids n'ont pas la même longueur");
+    }
+    let somme = 0;
+    let dernierNonNul = -1;
+    for (let i = 0; i < poids.length; i++) {
+      const p: unknown = poids[i];
+      if (typeof p !== "number") throw new TypeError("Aléa : un poids doit être un nombre");
+      if (!(p >= 0 && p < Number.POSITIVE_INFINITY)) {
+        throw new RangeError(`Aléa : poids négatif ou infini (${p})`);
+      }
+      somme += p;
+      if (p > 0) dernierNonNul = i;
+    }
+    if (!(somme > 0 && somme < Number.POSITIVE_INFINITY)) {
+      throw new RangeError("Aléa : la somme des poids doit être positive et finie");
+    }
+    const point = reel() * somme;
+    let fin = 0;
+    for (let i = 0; i < dernierNonNul; i++) {
+      fin += poids[i] as number;
+      if (point < fin) return valeurs[i] as T;
+    }
+    return valeurs[dernierNonNul] as T;
+  }
+
+  return { reel, entier, chance, choisir, melanger, choisirPondere };
 }
