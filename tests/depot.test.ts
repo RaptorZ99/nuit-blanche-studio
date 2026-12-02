@@ -54,10 +54,9 @@ const HORLOGE: Motif[] = [
  */
 function trouverAppelsInterdits(texte: string, motifs: Motif[]): Trouvaille[] {
   const trouvailles: Trouvaille[] = [];
-  const lignes = texte.split("\n");
-  for (let i = 0; i < lignes.length; i++) {
+  for (const [i, ligne] of texte.split("\n").entries()) {
     for (const motif of motifs) {
-      if (motif.regle.test(lignes[i])) {
+      if (motif.regle.test(ligne)) {
         trouvailles.push({ nom: motif.nom, ligne: i + 1 });
       }
     }
@@ -131,7 +130,9 @@ function controler(fichiers: string[], motifs: Motif[]): string[] {
 describe("la détection elle-même", () => {
   test("trouve un tirage aléatoire et donne sa ligne", () => {
     const fautif = `const a = 1;\nconst x = Math${".random"}();`;
-    assert.deepEqual(trouverAppelsInterdits(fautif, ALEA), [{ nom: "aléa : Math random", ligne: 2 }]);
+    assert.deepEqual(trouverAppelsInterdits(fautif, ALEA), [
+      { nom: "aléa : Math random", ligne: 2 },
+    ]);
   });
 
   test("trouve chaque lecture d'horloge", () => {
