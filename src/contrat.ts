@@ -905,10 +905,10 @@ export interface OptionsRejeu {
    */
   tours: number;
   /**
-   * L'horloge, en millisecondes : () => performance.now() en vrai, une fausse
-   * horloge en test pour connaître les durées à l'avance.
+   * L'horloge, en millisecondes, facultative : performance.now par défaut ; une
+   * fausse horloge en test pour connaître les durées à l'avance.
    */
-  horloge: () => number;
+  horloge?: () => number;
 }
 
 /** Le bilan d'un tour rejoué. */
@@ -923,8 +923,12 @@ export interface BilanTour {
    * lancement à l'autre.
    *
    * La formule : on part de 0 et, pour chaque valeur entière x lue dans l'ordre,
-   * somme = (Math.imul(somme, 31) + x) >>> 0. Multiplier par 31 avant d'ajouter
-   * rend la somme sensible à l'ordre ; >>> 0 la garde sur 32 bits, exacte.
+   * somme = (Math.imul(somme + 1, 31) + x) >>> 0. Multiplier par 31 avant
+   * d'ajouter rend la somme sensible à l'ordre ; le « + 1 » fait que chaque
+   * valeur lue la change, même 0 (sans lui, [0, 5] et [5] se confondraient, et
+   * un seul résultat nul ressemblerait à un tour sans travail) ; >>> 0 la garde
+   * sur 32 bits, exacte. Exemples à refaire à la main : [] donne 0, [0] donne
+   * 31, [5] donne 36, [0, 5] donne 997, [-1] donne 30.
    * Les valeurs lues ne dépendent que de ce que toutes les approches exactes
    * rendent à l'identique :
    * - recherches : l'identifiant de chaque proposition, dans l'ordre rendu ;
