@@ -34,11 +34,12 @@ Ces commandes se créent au fil des tickets. Quand une commande change, on met l
 - `npm test` passe avant de dire que c'est fini.
 - On explique en français simple ce qui a été fait (ce que fait chaque fonction, sa complexité, ses cas limites), et on propose la ligne du `JOURNAL_IA.md`.
 - Chacun reste dans le dossier de sa brique. Un changement dans un fichier commun (`package.json`, harness, générateur, `src/serveur/`) se signale.
+- La règle du cours : « ne modifie que le dossier de ta brique ». Chaque fichier partagé a un propriétaire, listé dans `CONTRIBUTING.md` (« Propriétaires des fichiers partagés ») ; on ne le modifie que par un ticket dédié.
 - On ne commite pas sans qu'on le demande. Les messages sont courts, en français, et ne mentionnent jamais la session de l'IA.
 
 ## Les règles du code
 
-- TypeScript avec `tsx`, Node 24, tests avec `node:test`.
+- TypeScript, Node 24 : les scripts (`generer`, `bench`, `tout`) passent par `tsx` ; les tests (`node:test`) passent par Node seul, qui retire lui-même les types, pour une couverture juste.
 - Le code des ateliers du cours sert de modèle (`../efrei-logistique-perf/bench/`) : on l'adapte et on le comprend avant de le reprendre.
 - Aucun aléa sans graine : pas de `Math.random()`, pas d'heure. La graine est 2026.
 - Le générateur (`bench/generer.ts`) n'écrit que des données : un JSON par sorte d'objet dans `data/<échelle>/`, qui n'est pas commité. Même graine, mêmes empreintes. Les volumes sont ceux du cahier des charges, et les cas limites du README sont là dès la petite échelle.
