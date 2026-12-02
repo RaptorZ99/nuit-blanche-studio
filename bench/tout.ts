@@ -172,6 +172,26 @@ function approcheDe(ligne: LigneBrique): string {
 }
 
 /**
+ * Le verdict d'une ligne du bilan, tel qu'on l'écrit à l'écran et dans le CSV.
+ *
+ * Pourquoi la ligne des quatre ensemble n'a pas de « tient » : le budget du
+ * tour est un partage des 50 ms entre les briques. Une brique qui déborde de sa
+ * part n'est pas compensée par les autres, et le cahier des charges juge chaque
+ * brique sur son propre budget. La ligne des quatre ensemble dit seulement si
+ * leur somme reste sous 35 ms (au 95e centile), sans en tirer de verdict.
+ *
+ * @param ligne une ligne par brique, ou celle du tour complet
+ * @returns « tient », « ne tient pas », « somme sous 35 ms » ou
+ * « somme au-dessus de 35 ms »
+ */
+function verdictDe(ligne: LigneBrique): string {
+  if (ligne.brique === "tour") {
+    return `somme ${ligne.tient ? "sous" : "au-dessus de"} ${ligne.budgetMs} ms`;
+  }
+  return ligne.tient ? "tient" : "ne tient pas";
+}
+
+/**
  * Met en forme le tableau final, une ligne par brique et une pour le tour
  * complet, colonnes alignées avec des espaces.
  *
@@ -213,8 +233,60 @@ export function formaterTableau(resume: ResumeRejeux): string[] {
         ms(ligne.centile95Ms),
         ms(ligne.maxMs),
         String(ligne.toursAuDessus),
-        ligne.tient ? "tient" : "ne tient pas",
+        verdictDe(ligne),
       ]),
+    );
+  }
+  return lignes;
+}
+
+/**
+ * La conclusion qui suit le tableau : combien de briques tiennent leur budget,
+ * et pourquoi, en chiffres, chacune de celles qui ne le tiennent pas.
+ *
+ * « Pour 95 tours sur 100 » permet au plus 5 % des tours au-dessus du budget :
+ * 20 sur 400. Une brique qui en compte plus ne tient pas, quel que soit le
+ * temps laissé libre par les autres.
+ *
+ * Elle explique aussi une médiane trompeuse : quand l'échelle n'a pas une
+ * recherche à chaque tour, la plupart des tours n'en ont aucune, et la médiane
+ * des recherches vaut 0 ms alors que la brique peut déborder ; c'est le 95e
+ * centile qui juge.
+ *
+ * @param resume le bilan des rejeux mesurés
+ * @param echelle l'échelle rejouée
+ * @returns les lignes de la conclusion
+ * Complexité : O(1), cinq lignes de bilan.
+ */
+export function conclusion(resume: ResumeRejeux, echelle: Echelle): string[] {
+  const tours = resume.tours.length;
+  // Au plus 5 % des tours au-dessus du budget ; floor(n x 5 / 100) reste exact en entiers.
+  const permis = Math.floor((tours * 5) / 100);
+  const briques = resume.briques.filter((ligne) => ligne.brique !== "tour");
+  const enEchec = briques.filter((ligne) => !ligne.tient);
+  const lignes = [
+    `${briques.length - enEchec.length} briques sur ${briques.length} tiennent leur budget.`,
+  ];
+  for (const ligne of enEchec) {
+    lignes.push(
+      `${ligne.brique} : ${ligne.toursAuDessus} tours sur ${tours} au-dessus de ` +
+        `${ligne.budgetMs} ms, alors que ${permis} au plus sont permis.`,
+    );
+  }
+  if (enEchec.length > 0) {
+    lignes.push(
+      "La ligne des quatre ensemble n'est que leur somme : elle ne compense pas une brique " +
+        "qui déborde de sa part.",
+    );
+  }
+  const { nombre, tousLesTours } = volumesDe(echelle).recherches;
+  if (tousLesTours > 1) {
+    const avecRecherche = Math.ceil(tours / tousLesTours);
+    const quoi = nombre === 1 ? "une recherche" : `${nombre} recherches`;
+    lignes.push(
+      `La médiane des recherches peut valoir 0 ms : à la ${echelle} échelle, ${quoi} tous les ` +
+        `${tousLesTours} tours, donc ${tours - avecRecherche} tours sur ${tours} sans recherche ; ` +
+        "c'est le 95e centile qui juge.",
     );
   }
   return lignes;
@@ -350,7 +422,7 @@ export function fabriquerEtapes(
           ligne.centile95Ms,
           ligne.maxMs,
           ligne.toursAuDessus,
-          ligne.tient ? "tient" : "ne tient pas",
+          verdictDe(ligne),
         ]),
       );
       afficher(
@@ -362,9 +434,11 @@ export function fabriquerEtapes(
   const bilan: Etape = {
     nom: "bilan",
     lancer: () => {
-      const lignes = formaterTableau(resumeMesure());
+      const resumeFinal = resumeMesure();
       afficher("");
-      for (const ligne of lignes) afficher(ligne);
+      for (const ligne of formaterTableau(resumeFinal)) afficher(ligne);
+      afficher("");
+      for (const ligne of conclusion(resumeFinal, echelle)) afficher(ligne);
       afficher("");
       for (const phrase of phrasesFinales(echelle)) afficher(phrase);
     },
