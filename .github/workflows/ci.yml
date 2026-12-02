@@ -90,3 +90,5 @@ jobs:
       - run: sha256sum --check bench/empreintes/petite-2026.sha256
       # Les temps mesurés ici ne sont pas des mesures (machine partagée, inconnue) : ils ne servent à aucune décision. Seul le code de sortie 0 compte.
       - run: npm run tout -- petite
+      # La commande a régénéré les données : la seconde génération doit donner les mêmes empreintes que la première.
+      - run: sha256sum --check bench/empreintes/petite-2026.sha256
