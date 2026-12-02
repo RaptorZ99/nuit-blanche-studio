@@ -39,7 +39,7 @@ Ces commandes se créent au fil des tickets. Quand une commande change, on met l
 
 ## Les règles du code
 
-- TypeScript avec `tsx`, Node 24, tests avec `node:test`.
+- TypeScript, Node 24 : les scripts (`generer`, `bench`, `tout`) passent par `tsx` ; les tests (`node:test`) passent par Node seul, qui retire lui-même les types, pour une couverture juste.
 - Le code des ateliers du cours sert de modèle (`../efrei-logistique-perf/bench/`) : on l'adapte et on le comprend avant de le reprendre.
 - Aucun aléa sans graine : pas de `Math.random()`, pas d'heure. La graine est 2026.
 - Le générateur (`bench/generer.ts`) n'écrit que des données : un JSON par sorte d'objet dans `data/<échelle>/`, qui n'est pas commité. Même graine, mêmes empreintes. Les volumes sont ceux du cahier des charges, et les cas limites du README sont là dès la petite échelle.
