@@ -286,7 +286,8 @@ describe("principal, la commande npm run tout", () => {
       ["minuteries", "tas binaire", 5, 1, 1, 1, 0, "tient"],
       ["chemins", "Dijkstra avec tas", 20, 2, 2, 2, 0, "tient"],
       ["transferts", "glouton par ratio", 5, 1, 1, 1, 0, "tient"],
-      ["tour", "les quatre ensemble", 35, 5, 5, 5, 0, "tient"],
+      // La ligne des quatre ensemble ne dit pas « tient » : ce n'est qu'une somme.
+      ["tour", "les quatre ensemble", 35, 5, 5, 5, 0, "somme sous 35 ms"],
     ]);
   });
 
@@ -311,6 +312,38 @@ describe("principal, la commande npm run tout", () => {
       "ne tient pas",
     ]);
     assert.ok(affiche.some((ligne) => /chemins.*ne tient pas/.test(ligne)));
+    // Tour complet : 1 + 1 + 21 + 1 = 24 ms, sous 35 ms. La somme ne compense pas les chemins.
+    assert.deepEqual(csv[1]?.lignes[4]?.[7], "somme sous 35 ms");
+    const texte = affiche.join("\n");
+    assert.match(texte, /3 briques sur 4 tiennent leur budget/);
+    // Au plus 5 % des 400 tours au-dessus du budget : 20 tours.
+    assert.match(
+      texte,
+      /chemins : 400 tours sur 400 au-dessus de 20 ms, alors que 20 au plus sont permis/,
+    );
+  });
+
+  test("quatre briques qui tiennent : la conclusion le dit, sans ligne d'échec", () => {
+    const texte = lancer().affiche.join("\n");
+    assert.match(texte, /4 briques sur 4 tiennent leur budget/);
+    assert.doesNotMatch(texte, /au plus sont permis/);
+  });
+
+  test("une somme au-dessus de 35 ms : la ligne des quatre ensemble le dit, sans verdict", () => {
+    // Chemins à 40 ms : total 1 + 1 + 40 + 1 = 43 ms à chaque tour.
+    const lent: Partial<Outils> = {
+      rejouerTours: (_donnees, _briques, options) =>
+        fauxRejeu(options.tours).map((bilan) => ({
+          ...bilan,
+          dureesMs: { ...bilan.dureesMs, chemins: 40 },
+        })),
+    };
+    const { csv, affiche } = lancer(lent);
+    assert.equal(csv[1]?.lignes[4]?.[7], "somme au-dessus de 35 ms");
+    const ligneTour = affiche.find((ligne) => ligne.includes("quatre ensemble"));
+    assert.ok(ligneTour);
+    assert.match(ligneTour, /somme au-dessus de 35 ms/);
+    assert.doesNotMatch(ligneTour, /tient/);
   });
 
   test("le tableau final : une ligne par brique, les quatre ensemble, puis deux phrases", () => {
@@ -329,6 +362,20 @@ describe("principal, la commande npm run tout", () => {
     assert.match(texte, /approche A/);
     assert.match(texte, /pas encore la réponse/);
     assert.match(texte, /sur secteur/);
+    // La ligne des quatre ensemble ne porte pas de verdict « tient ».
+    const ligneTour = affiche.find((ligne) => ligne.includes("quatre ensemble"));
+    assert.ok(ligneTour);
+    assert.match(ligneTour, /somme sous 35 ms/);
+    assert.doesNotMatch(ligneTour, /tient/);
+  });
+
+  test("la médiane à 0 ms des recherches est expliquée : 320 tours sur 400 sans recherche", () => {
+    // Petite échelle : une recherche tous les 5 tours, donc 400 / 5 = 80 tours avec
+    // recherche et 400 - 80 = 320 sans.
+    const texte = lancer().affiche.join("\n");
+    assert.match(texte, /une recherche tous les 5 tours/);
+    assert.match(texte, /320 tours sur 400 sans recherche/);
+    assert.match(texte, /c'est le 95e centile qui juge/);
   });
 
   test("des sommes de contrôle qui changent d'un rejeu à l'autre arrêtent la commande", () => {
