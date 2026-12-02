@@ -13,7 +13,8 @@
 // Ce qui est vérifié : la forme (chaque champ présent, du bon type, entier
 // quand il doit l'être, dans la liste permise pour les sortes, actions,
 // natures, raretés et montures), les tours d'au moins 0 et rangés par ordre
-// croissant (la boucle avance avec un curseur et compte dessus).
+// croissant (la boucle avance avec un curseur et compte dessus), les
+// identifiants des comptes et des coffres uniques.
 // Ce qui ne l'est pas : la cohérence entre fichiers (un joueur qui renvoie à un
 // compte, la longueur des lignes de la carte, le format d'un pseudo, la
 // capacité d'une monture). Chaque brique vérifie ce qu'elle reçoit, et la
@@ -383,6 +384,40 @@ function verifierTri<T extends { tour: number }>(elements: T[], fichier: string)
 }
 
 /**
+ * Vérifie que chaque élément d'un fichier a son propre identifiant.
+ *
+ * Pourquoi : la boucle range les coffres dans une table par identifiant. Avec
+ * deux coffres de même identifiant, le second remplacerait le premier sans
+ * rien dire, et la demande de transfert recevrait le mauvais coffre. De même,
+ * le champ `joueur` des autres fichiers renvoie à l'identifiant d'un compte,
+ * qui doit donc désigner un seul compte.
+ *
+ * @param elements les éléments déjà vérifiés (identifiants entiers d'au moins 0)
+ * @param fichier le nom du fichier, pour le message
+ * @returns les mêmes éléments
+ * @throws RangeError qui nomme l'élément en double et celui qui avait déjà
+ * l'identifiant
+ * Complexité : O(nombre d'éléments), une table des identifiants déjà vus.
+ */
+function verifierIdentifiantsUniques<T extends { id: number }>(
+  elements: T[],
+  fichier: string,
+): T[] {
+  const dejaVus = new Map<number, number>();
+  for (const [i, element] of elements.entries()) {
+    const premier = dejaVus.get(element.id);
+    if (premier !== undefined) {
+      throw new RangeError(
+        `Données : ${fichier}, élément ${i} : l'identifiant ${element.id} est déjà pris ` +
+          `par l'élément ${premier}`,
+      );
+    }
+    dejaVus.set(element.id, i);
+  }
+  return elements;
+}
+
+/**
  * Lit et vérifie les huit fichiers d'un dossier data/<échelle>/. Voir
  * ChargerDonnees dans le contrat.
  *
@@ -405,7 +440,10 @@ export function chargerDonnees(dossier: string): DonneesJeu {
   if (!existsSync(dossier) || !statSync(dossier).isDirectory()) {
     throw new Error(`Données : le dossier ${dossier} est introuvable`);
   }
-  const comptes = lireListe(dossier, FICHIERS.comptes, lireCompte);
+  const comptes = verifierIdentifiantsUniques(
+    lireListe(dossier, FICHIERS.comptes, lireCompte),
+    FICHIERS.comptes,
+  );
   const recherches = verifierTri(
     lireListe(dossier, FICHIERS.recherches, lireRecherche),
     FICHIERS.recherches,
@@ -420,7 +458,10 @@ export function chargerDonnees(dossier: string): DonneesJeu {
     lireListe(dossier, FICHIERS.demandesChemin, lireDemandeChemin),
     FICHIERS.demandesChemin,
   );
-  const coffres = lireListe(dossier, FICHIERS.coffres, lireCoffre);
+  const coffres = verifierIdentifiantsUniques(
+    lireListe(dossier, FICHIERS.coffres, lireCoffre),
+    FICHIERS.coffres,
+  );
   const demandesTransfert = verifierTri(
     lireListe(dossier, FICHIERS.demandesTransfert, lireDemandeTransfert),
     FICHIERS.demandesTransfert,
