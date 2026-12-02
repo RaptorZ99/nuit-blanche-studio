@@ -464,13 +464,17 @@ describe("rejouerTours : le bilan et le chronométrage", () => {
 
 // La somme de contrôle
 // --------------------
-// Le contrat (BilanTour.controles) ne donne pas de formule : il dit seulement
-// que c'est un entier par brique et par tour, qui ne dépend que des
-// identifiants proposés dans l'ordre, des identifiants déclenchés dans l'ordre,
-// du coût du chemin (-1 si inatteignable, pas ses cases) et de la valeur totale
-// du choix (pas ses indices). Sans formule, on ne peut pas écrire la valeur
-// attendue à la main : on vérifie ces propriétés, une par une, en changeant une
-// seule réponse d'une seule fausse brique et en comparant aux bilans de référence.
+// Une somme par brique et par tour. On part de 0 et, pour chaque valeur
+// entière x lue dans l'ordre : somme = (Math.imul(somme + 1, 31) + x) >>> 0.
+// Valeurs lues : brique 1, l'identifiant de chaque proposition dans l'ordre
+// rendu ; brique 2, chaque identifiant déclenché dans l'ordre rendu ; brique 3,
+// le coût de chaque chemin, ou -1 si le joueur est inatteignable ; brique 4, la
+// valeur totale de chaque choix. Un tour sans travail garde 0.
+// Le « + 1 » sert à voir un 0 en tête : sans lui, [0, 5] et [5] donneraient 5.
+//
+// Les premiers tests vérifient les propriétés (en changeant une seule réponse
+// d'une seule fausse brique) ; « les valeurs exactes » plus bas refont le calcul
+// à la main pour chaque brique et chaque tour des petites données.
 
 /**
  * Vérifie que seule la somme de `brique` au tour `tour` a changé entre deux
@@ -588,6 +592,151 @@ describe("rejouerTours : la somme de contrôle", () => {
     const reponses = reponsesDeReference();
     reponses.choix[7] = { indices: [1], poidsTotal: 40, valeurTotale: 120 };
     memesSommes(rejouer().bilans, rejouer(reponses).bilans);
+  });
+});
+
+describe("rejouerTours : les valeurs exactes de la somme de contrôle", () => {
+  // Une étape de la formule, f(s, x) = ((s + 1) x 31 + x), ramenée sur 32 bits.
+  // Exemples : [] -> 0 ; [0] -> 1 x 31 + 0 = 31 ; [5] -> 31 + 5 = 36 ;
+  // [0, 5] -> 31 puis 32 x 31 + 5 = 997 ; [-1] -> 31 - 1 = 30.
+
+  test("les petites données, brique par brique et tour par tour", () => {
+    const { bilans } = rejouer();
+    // Recherches, tour 0 : « brumelam » rend [0, 2], « Corbo » rend [1, 0] ;
+    // on lit 0, 2, 1, 0 (un 0 en tête) :
+    //   0 -> 1 x 31 + 0 = 31
+    //   2 -> 32 x 31 + 2 = 994
+    //   1 -> 995 x 31 + 1 = 30 846
+    //   0 -> 30 847 x 31 + 0 = 956 257
+    // Tour 1 : aucune recherche -> 0. Tour 2 : « Vasefine » rend [2] -> 31 + 2 = 33.
+    // Minuteries, tour 0 : [11, 13] -> 31 + 11 = 42, puis 43 x 31 + 13 = 1 346 ;
+    //   tour 1 : [12] -> 43 ; tour 2 : déclenchement vide -> 0.
+    // Chemins, tour 0 : coût 11 -> 42 ; tour 1 : inatteignable puis coût 0 ->
+    //   31 - 1 = 30, puis 31 x 31 + 0 = 961 ; tour 2 : aucun chemin -> 0.
+    // Transferts, tour 0 : aucun -> 0 ; tour 1 : valeur 120 -> 151 ;
+    //   tour 2 : valeur 12 -> 43.
+    assert.deepEqual(
+      bilans.map((bilan) => bilan.controles),
+      [
+        { recherches: 956_257, minuteries: 1346, chemins: 42, transferts: 0 },
+        { recherches: 0, minuteries: 43, chemins: 961, transferts: 151 },
+        { recherches: 33, minuteries: 0, chemins: 0, transferts: 43 },
+      ],
+    );
+  });
+
+  test("minuteries : un seul identifiant 0 ne vaut pas un tour sans travail", () => {
+    const reponses = reponsesDeReference();
+    reponses.declenchees[2] = [0];
+    // [0] -> 31, alors que le déclenchement vide du tour 2 donnait 0.
+    assert.equal(rejouer(reponses).bilans[2]?.controles.minuteries, 31);
+  });
+
+  test("minuteries : un 0 en tête compte, [0, 5] ne vaut pas [5]", () => {
+    const avecZero = reponsesDeReference();
+    avecZero.declenchees[0] = [0, 5];
+    const sansZero = reponsesDeReference();
+    sansZero.declenchees[0] = [5];
+    // [0, 5] -> 31 puis 32 x 31 + 5 = 997 ; [5] -> 31 + 5 = 36.
+    assert.equal(rejouer(avecZero).bilans[0]?.controles.minuteries, 997);
+    assert.equal(rejouer(sansZero).bilans[0]?.controles.minuteries, 36);
+  });
+
+  test("chemins : un coût 0 en tête (monstre déjà sur la case du joueur)", () => {
+    // Au tour 1, la demande 2 -> 2 passe avant la demande 0 -> 4.
+    const donnees = copie(DONNEES);
+    donnees.demandesChemin = [
+      { tour: 0, monstre: 0, caseMonstre: 0, caseJoueur: 8 },
+      { tour: 1, monstre: 2, caseMonstre: 2, caseJoueur: 2 },
+      { tour: 1, monstre: 1, caseMonstre: 0, caseJoueur: 4 },
+    ];
+    // On lit 0 puis -1 : 1 x 31 + 0 = 31, puis 32 x 31 - 1 = 991.
+    assert.equal(rejouer(reponsesDeReference(), donnees).bilans[1]?.controles.chemins, 991);
+  });
+
+  test("chemins : un seul chemin de coût 0 ne vaut pas un tour sans travail", () => {
+    const donnees = copie(DONNEES);
+    donnees.demandesChemin = [{ tour: 2, monstre: 2, caseMonstre: 2, caseJoueur: 2 }];
+    const { bilans } = rejouer(reponsesDeReference(), donnees);
+    // Tour 2 : [0] -> 31 ; tours 0 et 1 : aucun chemin -> 0.
+    assert.equal(bilans[2]?.controles.chemins, 31);
+    assert.equal(bilans[0]?.controles.chemins, 0);
+  });
+
+  test("transferts : une valeur totale nulle ne vaut pas un tour sans travail", () => {
+    const reponses = reponsesDeReference();
+    reponses.choix[3] = { indices: [], poidsTotal: 0, valeurTotale: 0 };
+    // Tour 2 : [0] -> 31.
+    assert.equal(rejouer(reponses).bilans[2]?.controles.transferts, 31);
+  });
+});
+
+describe("rejouerTours : l'horloge par défaut et la préparation", () => {
+  test("sans horloge, la boucle tourne avec performance.now et rend des durées finies", () => {
+    const journal: string[] = [];
+    const briques = faussesBriques(journal, { maintenant: 0 }, reponsesDeReference());
+    // Le contrat rend l'horloge facultative : on la laisse de côté exprès.
+    const options = { tours: TOURS } as OptionsRejeu;
+    const bilans = rejouerTours(DONNEES, briques, options);
+    assert.equal(bilans.length, TOURS);
+    for (const bilan of bilans) {
+      for (const brique of BRIQUES) {
+        const duree = bilan.dureesMs[brique];
+        assert.ok(
+          Number.isFinite(duree) && duree >= 0,
+          `${brique} au tour ${bilan.tour} : ${duree}`,
+        );
+      }
+    }
+  });
+
+  test("un coffre inconnu sur un tour rejoué : RangeError avant tout appel aux briques", () => {
+    const donnees = copie(DONNEES);
+    donnees.demandesTransfert = [
+      { tour: 1, joueur: 0, coffre: 99, villeArrivee: "Hautval", monture: "sac", capacite: 500 },
+    ];
+    const journal: string[] = [];
+    const briques = faussesBriques(journal, { maintenant: 0 }, reponsesDeReference());
+    assert.throws(
+      () => rejouerTours(donnees, briques, { tours: TOURS, horloge: () => 0 }),
+      (erreur: unknown) => {
+        assert.ok(erreur instanceof RangeError);
+        assert.match(erreur.message, /^Boucle des tours : /);
+        assert.match(erreur.message, /99/);
+        return true;
+      },
+    );
+    assert.deepEqual(journal, []);
+  });
+
+  test("un coffre inconnu sur un tour au-delà du dernier rejoué : ignoré", () => {
+    const donnees = copie(DONNEES);
+    donnees.demandesTransfert = [
+      { tour: 5, joueur: 0, coffre: 99, villeArrivee: "Hautval", monture: "sac", capacite: 500 },
+    ];
+    const { bilans, journal } = rejouer(reponsesDeReference(), donnees);
+    assert.equal(bilans.length, TOURS);
+    assert.ok(!journal.some((ligne) => ligne.startsWith("transfert:")));
+  });
+
+  test("une fabrique qui lève pendant la préparation : erreur enveloppée, origine en cause", () => {
+    const journal: string[] = [];
+    const briques = faussesBriques(journal, { maintenant: 0 }, reponsesDeReference());
+    const origine = new RangeError("Brique 3 : la carte est trop petite");
+    briques.creerChercheurDeChemin = () => {
+      throw origine;
+    };
+    assert.throws(
+      () => rejouerTours(DONNEES, briques, { tours: TOURS, horloge: () => 0 }),
+      (erreur: unknown) => {
+        assert.ok(erreur instanceof Error);
+        assert.match(erreur.message, /^Boucle des tours : /);
+        assert.equal(erreur.cause, origine);
+        return true;
+      },
+    );
+    // Aucun tour n'a commencé.
+    assert.ok(!journal.some((ligne) => ligne.startsWith("minuteries:declencher")));
   });
 });
 
@@ -757,5 +906,46 @@ describe("chargerDonnees", () => {
     const dossier = mkdtempSync(join(tmpdir(), "nbs-serveur-"));
     rmSync(dossier, { recursive: true, force: true });
     leveDonnees(() => chargerDonnees(dossier), Error);
+  });
+
+  test("une action de minuterie inconnue : RangeError qui nomme le fichier", () => {
+    const evenements = [{ tour: 0, action: "lancer", id: 13, joueur: 0, echeance: 0 }];
+    avecDossier({ evenementsMinuterie: JSON.stringify(evenements) }, (dossier) => {
+      leveDonnees(() => chargerDonnees(dossier), RangeError, FICHIERS.evenementsMinuterie);
+    });
+  });
+
+  test("« armer » sans échéance : RangeError qui nomme le fichier", () => {
+    const evenements = [{ tour: 0, action: "armer", id: 13, joueur: 0, echeance: null }];
+    avecDossier({ evenementsMinuterie: JSON.stringify(evenements) }, (dossier) => {
+      leveDonnees(() => chargerDonnees(dossier), RangeError, FICHIERS.evenementsMinuterie);
+    });
+  });
+
+  test("une rareté inconnue : RangeError qui nomme le fichier", () => {
+    const coffres = copie(DONNEES.coffres);
+    const objet = coffres[0]?.objets[0];
+    assert.ok(objet);
+    (objet as { rarete: string }).rarete = "mythique";
+    avecDossier({ coffres: JSON.stringify(coffres) }, (dossier) => {
+      leveDonnees(() => chargerDonnees(dossier), RangeError, FICHIERS.coffres);
+    });
+  });
+
+  test("des tours qui ne sont pas en ordre croissant : RangeError qui nomme le fichier", () => {
+    const recherches = [
+      { tour: 2, saisie: "Vasefine", nature: "exacte", compteVise: 2 },
+      { tour: 0, saisie: "brumelam", nature: "faute", compteVise: 0 },
+    ];
+    avecDossier({ recherches: JSON.stringify(recherches) }, (dossier) => {
+      leveDonnees(() => chargerDonnees(dossier), RangeError, FICHIERS.recherches);
+    });
+  });
+
+  test("une ligne de carte qui n'est pas une chaîne : TypeError qui nomme le fichier", () => {
+    const carte = { largeur: 3, hauteur: 3, lignes: ["PFP", 5, "PMP"] };
+    avecDossier({ carte: JSON.stringify(carte) }, (dossier) => {
+      leveDonnees(() => chargerDonnees(dossier), TypeError, FICHIERS.carte);
+    });
   });
 });
