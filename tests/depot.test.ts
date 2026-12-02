@@ -287,16 +287,34 @@ function fautesEnTete(texte: string): string[] {
 }
 
 /**
- * Liste les exports à vérifier : les fichiers agent-*.md à n'importe quelle
- * profondeur, et l'export de l'orchestrateur s'il existe.
+ * Dit si un fichier du dossier de la séance est un export de conversation.
+ *
+ * Pourquoi un filtre par exclusion : tout `.md` du dossier est une
+ * conversation, sauf les consignes (le `LISEZ-MOI.md` et le dossier `briefs/`
+ * à la racine). Un nouvel export, quel que soit son nom, est donc vérifié
+ * d'office. Le chemin se découpe sur `/` comme sur `\`, pour que le test
+ * donne le même résultat sous Windows.
+ *
+ * @param cheminRelatif le chemin du fichier, relatif au dossier de la séance
+ * @returns vrai si le fichier doit porter l'en-tête
+ * Complexité : O(longueur du chemin).
+ */
+function estUnExport(cheminRelatif: string): boolean {
+  const morceaux = cheminRelatif.split(/[\\/]/);
+  if (!cheminRelatif.endsWith(".md")) return false;
+  if (morceaux[0] === "briefs") return false;
+  return cheminRelatif !== "LISEZ-MOI.md";
+}
+
+/**
+ * Liste les exports à vérifier : tous les `.md` du dossier de la séance, à
+ * n'importe quelle profondeur, que `estUnExport` retient.
  *
  * @returns les chemins absolus, triés
  * Complexité : O(F) comme listerFichiers.
  */
 function exportsSeanceJ7(): string[] {
-  const agents = listerFichiers(SEANCE_J7, [".md"]).filter((f) => /\/agent-[^/]*\.md$/.test(f));
-  const orchestrateur = join(SEANCE_J7, "00-orchestrateur.md");
-  return [...(existsSync(orchestrateur) ? [orchestrateur] : []), ...agents].sort();
+  return listerFichiers(SEANCE_J7, [".md"]).filter((f) => estUnExport(relative(SEANCE_J7, f)));
 }
 
 describe("les exports de conversations de la séance J7", () => {
@@ -332,6 +350,18 @@ describe("les exports de conversations de la séance J7", () => {
     assert.deepEqual(fautesEnTete("Conversation sans titre"), [
       "la première ligne n'est pas « # Conversation IA - … »",
     ]);
+  });
+
+  test("le filtre lit les conversations et laisse les consignes", () => {
+    const lus = [
+      "00-orchestrateur.md",
+      "issue-03-brique1-recherche/agent-tests.md",
+      "revue-finale/relecteur.md",
+      "hors-issue\\explorateur.md",
+    ];
+    const laisses = ["LISEZ-MOI.md", "briefs/regles.md", "briefs\\matiere.md", "notes.txt"];
+    for (const chemin of lus) assert.equal(estUnExport(chemin), true, chemin);
+    for (const chemin of laisses) assert.equal(estUnExport(chemin), false, chemin);
   });
 
   test("chaque export commence par son en-tête complet", () => {
