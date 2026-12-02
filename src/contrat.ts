@@ -23,8 +23,11 @@
 //   par le nom de la pièce : « Brique 1 : », « Brique 2 : », « Harness : »...
 //   Les messages donnés en entier ci-dessous sont à reprendre au caractère près ;
 //   pour les autres, seul le début est imposé.
-// - Les arguments se vérifient dans l'ordre des paramètres : la première faute
-//   trouvée donne l'erreur.
+// - Les arguments se vérifient dans l'ordre des paramètres, le type puis la
+//   valeur de chacun ; viennent ensuite les vérifications d'état (déjà en
+//   cours, déjà passée). La première faute trouvée donne l'erreur. Quand une
+//   pièce donne plus bas son propre ordre (brique 2, brique 4), c'est le sien
+//   qui compte.
 // - Les chaînes se comparent avec < et > de JavaScript (ordre des codes de
 //   caractères), jamais avec localeCompare, qui dépend de la langue de la machine.
 // - Une pièce ne modifie jamais ce qu'on lui passe (tableaux, objets).
@@ -470,7 +473,10 @@ export interface ChercheurDePseudo {
    * - saisie qui n'est pas une chaîne : TypeError
    *   « Brique 1 : la saisie doit être une chaîne » ;
    * - saisie de plus de 32 caractères : RangeError
-   *   « Brique 1 : la saisie dépasse 32 caractères ».
+   *   « Brique 1 : la saisie dépasse 32 caractères ». La limite se compte sur
+   *   la saisie reçue (`.length`), avant la mise en minuscules : une lettre comme
+   *   « İ » devient deux unités en minuscules, si bien qu'une distance peut
+   *   dépasser 32.
    *
    * @param saisie le texte tapé par le joueur
    * @returns les propositions, dans l'ordre ci-dessus
@@ -491,6 +497,11 @@ export interface ChercheurDePseudo {
  *   « Brique 1 : le compte d'indice <i> ».
  * L'unicité des pseudos est garantie par le générateur, pas vérifiée ici ; si
  * jamais deux pseudos se confondaient, l'identifiant départagerait.
+ *
+ * L'approche C (pg_trgm, dans PGlite) n'a qu'une API asynchrone : elle aura sa
+ * propre signature (une fabrique et un chercher qui rendent une Promise),
+ * mesurée à part, hors de la boucle des tours (ticket à venir). Cette
+ * signature-ci reste synchrone.
  */
 export type CreerChercheurDePseudo = (comptes: readonly Compte[]) => ChercheurDePseudo;
 
@@ -517,6 +528,13 @@ export type CreerChercheurDePseudo = (comptes: readonly Compte[]) => ChercheurDe
  *   « Brique 2 : l'identifiant doit être un entier positif ou nul » (de même) ;
  * - échéance déjà passée, c'est-à-dire inférieure ou égale au dernier tour
  *   déclenché : RangeError « Brique 2 : l'échéance <e> est déjà passée ».
+ *
+ * Ordre des vérifications : le type puis la valeur de l'identifiant, puis de
+ * l'échéance ; ensuite l'état de la minuterie (armer lève « déjà en cours »,
+ * reporter et annuler rendent false si elle n'est pas en cours) ; enfin
+ * l'échéance déjà passée. Reporter une minuterie absente rend donc false même
+ * avec une échéance passée, et armer une minuterie en cours avec une échéance
+ * passée lève « déjà en cours ».
  */
 export interface Minuteries {
   /**
@@ -569,7 +587,8 @@ export interface Chemin {
   /**
    * Les indices des cases, du départ à l'arrivée compris ; chacune est voisine
    * de la précédente et franchissable (le départ excepté : on en sort toujours).
-   * Monstre déjà sur la case du joueur : [depart], coût 0.
+   * Départ égal à l'arrivée : [depart], coût 0, même si cette case est
+   * infranchissable (le monstre y est déjà).
    */
   cases: number[];
 }
@@ -586,10 +605,11 @@ export interface ChercheurDeChemin {
    * Erreurs :
    * - case qui n'est pas un nombre : TypeError « Brique 3 : une case doit être un nombre » ;
    * - case qui n'est pas un entier de 0 à largeur * hauteur - 1 : RangeError
-   *   « Brique 3 : la case <c> est hors de la carte ».
+   *   « Brique 3 : la case <c> est hors de la carte ». `-0` se lit comme la
+   *   case 0 (c'est le même nombre pour JavaScript).
    *
    * @returns le chemin, ou null si le joueur est inatteignable (aucun chemin,
-   * ou case d'arrivée infranchissable)
+   * ou case d'arrivée infranchissable et différente du départ)
    */
   chercher(depart: number, arrivee: number): Chemin | null;
 }
@@ -600,9 +620,10 @@ export interface ChercheurDeChemin {
  * remet à zéro un tableau de toute la carte.
  *
  * Erreurs : carte qui n'est pas un objet, ou dont `lignes` n'est pas un tableau
- * de chaînes : TypeError « Brique 3 : la carte est mal formée » ; dimensions qui
- * ne sont pas des entiers d'au moins 1, nombre ou longueur de lignes faux, lettre
- * inconnue : RangeError, message qui commence par « Brique 3 : ».
+ * de chaînes : TypeError « Brique 3 : la carte est mal formée » ; largeur ou
+ * hauteur qui n'est pas un nombre : TypeError ; qui n'est pas un entier d'au
+ * moins 1, nombre ou longueur de lignes faux, lettre inconnue : RangeError ;
+ * messages qui commencent par « Brique 3 : ».
  */
 export type CreerChercheurDeChemin = (carte: Carte) => ChercheurDeChemin;
 
@@ -628,22 +649,27 @@ export interface ChoixTransfert {
  * - Seuls le poids et la valeur dans la ville d'arrivée comptent : le nom et
  *   la rareté ne sont pas lus.
  *
- * Erreurs, dans cet ordre :
- * - coffre qui n'est pas un objet avec un tableau `objets` : TypeError
- *   « Brique 4 : le coffre est mal formé » ;
- * - ville d'arrivée qui n'est pas une chaîne : TypeError
- *   « Brique 4 : la ville d'arrivée doit être une chaîne » ;
- * - capacité qui n'est pas un nombre : TypeError
- *   « Brique 4 : la capacité doit être un nombre » ;
- * - capacité qui n'est pas un entier de 0 à CAPACITE_MAX : RangeError
- *   « Brique 4 : la capacité doit être un entier de 0 à 15500 hg » ;
- * - un objet sans valeur propre pour la ville d'arrivée (vérifier avec
- *   Object.hasOwn) : RangeError dont le message est exactement
- *   `Brique 4 : ville inconnue « ${villeArrivee} »` ;
- *   un coffre vide n'a pas d'objet pour le dire, il rend donc un choix vide ;
- * - un objet mal formé (poids pas un entier d'au moins 1, valeur pas un entier
- *   d'au moins 0) : TypeError ou RangeError, message qui commence par
- *   « Brique 4 : l'objet d'indice <i> ».
+ * Erreurs, dans cet ordre, toutes vérifiées avant tout calcul, même avec une
+ * capacité nulle (c'est l'ordre propre de la brique 4) :
+ * 1. coffre qui n'est pas un objet avec un tableau `objets` : TypeError
+ *    « Brique 4 : le coffre est mal formé » ;
+ * 2. ville d'arrivée qui n'est pas une chaîne : TypeError
+ *    « Brique 4 : la ville d'arrivée doit être une chaîne » ;
+ * 3. capacité qui n'est pas un nombre : TypeError
+ *    « Brique 4 : la capacité doit être un nombre » ;
+ * 4. capacité qui n'est pas un entier de 0 à CAPACITE_MAX : RangeError
+ *    « Brique 4 : la capacité doit être un entier de 0 à 15500 hg » ;
+ * 5. sur tout le coffre, un objet qui n'est pas un objet, ou dont `valeurs`
+ *    n'est pas un objet : TypeError, message qui commence par
+ *    « Brique 4 : l'objet d'indice <i> » ;
+ * 6. un objet sans valeur propre pour la ville d'arrivée (vérifier avec
+ *    Object.hasOwn) : RangeError dont le message est exactement
+ *    `Brique 4 : ville inconnue « ${villeArrivee} »` ; un coffre vide n'a pas
+ *    d'objet pour le dire, il rend donc un choix vide ;
+ * 7. un poids qui n'est pas un entier d'au moins 1, ou une valeur dans la
+ *    ville d'arrivée qui n'est pas un entier d'au moins 0 (les autres villes ne
+ *    sont pas lues) : TypeError si ce n'est pas un nombre, RangeError sinon,
+ *    message qui commence par « Brique 4 : l'objet d'indice <i> ».
  *
  * @param coffre le coffre du joueur dans la ville de départ
  * @param villeArrivee la ville où il revend
@@ -665,23 +691,43 @@ export type ChoisirObjets = (
  * Un flux de nombres pseudo-aléatoires à graine : la seule source d'aléa permise.
  * Même graine et même nom de flux, même suite de tirages, sur toute machine.
  * Chaque appel consomme des tirages : changer l'ordre des appels change la suite.
+ *
+ * On l'obtient par creerAlea(graine, flux) (bench/generateur/alea.ts) : graine
+ * qui n'est pas un nombre ou flux qui n'est pas une chaîne, TypeError ; graine
+ * qui n'est pas un entier de 0 à 2^32 - 1 ou flux vide, RangeError. Toutes les
+ * erreurs de l'aléa commencent par « Aléa : ».
  */
 export interface Alea {
   /** Un réel dans [0, 1). Consomme un tirage. */
   reel(): number;
-  /** Un entier de min à max, bornes comprises. Consomme un tirage. */
+  /**
+   * Un entier de min à max, bornes comprises. Consomme un tirage. Borne qui
+   * n'est pas un nombre : TypeError ; borne non entière, min > max ou plus de
+   * 2^32 valeurs possibles (un tirage n'a que 2^32 résultats) : RangeError.
+   */
   entier(min: number, max: number): number;
-  /** Vrai avec la probabilité donnée, entre 0 et 1. Consomme un tirage. */
+  /**
+   * Vrai avec la probabilité donnée, entre 0 et 1. Consomme un tirage.
+   * Pas un nombre : TypeError ; hors de [0, 1] (NaN compris) : RangeError.
+   */
   chance(probabilite: number): boolean;
-  /** Un élément de la liste, chacun avec la même chance. Consomme un tirage. */
+  /**
+   * Un élément de la liste, chacun avec la même chance. Consomme un tirage.
+   * Pas un tableau : TypeError ; liste vide : RangeError.
+   */
   choisir<T>(liste: readonly T[]): T;
-  /** Une copie mélangée de la liste ; la liste reçue n'est pas modifiée. */
+  /**
+   * Une copie mélangée de la liste ; la liste reçue n'est pas modifiée.
+   * Pas un tableau : TypeError.
+   */
   melanger<T>(liste: readonly T[]): T[];
   /**
    * Une valeur tirée selon son poids : choisirPondere(RARETES, [60, 28, 10, 2])
    * rend « commun » 60 fois sur 100. Un poids par valeur, nombre fini d'au moins
-   * 0 ; la somme doit être positive (elle n'a pas besoin de faire 100). Longueurs
-   * différentes, poids négatif ou somme nulle : RangeError. Consomme un tirage.
+   * 0 ; la somme doit être positive (elle n'a pas besoin de faire 100). Pas un
+   * tableau ou poids qui n'est pas un nombre : TypeError ; longueurs
+   * différentes, poids négatif ou infini (NaN compris), somme nulle : RangeError.
+   * Consomme un tirage.
    */
   choisirPondere<T>(valeurs: readonly T[], poids: readonly number[]): T;
 }
@@ -693,6 +739,9 @@ export interface Alea {
 // fichier lui-même : bench/generer.ts écrit chaque tableau dans FICHIERS[...].
 // Il n'utilise aucun algorithme des briques. Les cas limites du README sont
 // présents dès la petite échelle.
+//
+// Ses erreurs suivent la règle commune, avec un message qui commence par
+// « Générateur brique N : ». L'aléa se vérifie avant les volumes.
 
 /** Ce que rend le générateur de la brique 1. */
 export interface DonneesBrique1 {
@@ -765,12 +814,14 @@ export interface ResultatMesure {
  *
  * La fonction rend une somme de contrôle (un nombre) : le harness la consomme,
  * pour que le moteur ne puisse pas supprimer un calcul dont personne ne lit le
- * résultat. Elle doit rendre la même somme à chaque appel, sinon le harness
- * lève une Error « Harness : <nom> ne rend pas la même somme de contrôle ».
+ * résultat. Elle doit rendre la même somme à chaque appel, échauffement
+ * compris, sinon le harness lève une Error
+ * « Harness : <nom> ne rend pas la même somme de contrôle ».
  *
  * Erreurs : nom pas une chaîne ou fonction pas une fonction : TypeError ;
- * échauffement ou répétitions hors de leurs bornes : RangeError ; messages qui
- * commencent par « Harness : ».
+ * échauffement ou répétitions hors de leurs bornes : RangeError ; somme de
+ * contrôle qui n'est pas un nombre : TypeError ; somme NaN : RangeError ;
+ * messages qui commencent par « Harness : ».
  */
 export type Mesurer = (
   nom: string,
@@ -791,8 +842,10 @@ export type Mesurer = (
  *   budget.
  *
  * La série reçue n'est pas modifiée (on trie une copie).
- * Erreurs : pas un tableau, TypeError ; série vide ou valeur qui n'est pas un
- * nombre fini, RangeError ; messages qui commencent par « Harness : ».
+ * Erreurs : pas un tableau, TypeError ; série vide, ou élément qui n'est pas un
+ * nombre fini quel que soit son type ("3", null, NaN), RangeError : c'est une
+ * exception à la règle commune, voulue telle quelle ; messages qui commencent
+ * par « Harness : ».
  * Complexité : O(n log n), le tri.
  */
 export type Statistique = (valeurs: readonly number[]) => number;
@@ -809,7 +862,8 @@ export type CelluleCsv = string | number;
  * créé s'il manque ; un fichier du même nom est remplacé.
  *
  * Erreurs : nom de fichier qui n'est pas de la forme /^[A-Za-z0-9][A-Za-z0-9._-]*\.csv$/
- * (pas de « / », pas de « .. », finit par .csv), RangeError ; ligne qui n'a pas
+ * ou qui contient « .. » (pas de « / », a..b.csv est refusé, finit par .csv),
+ * RangeError ; cellule qui n'est ni un texte ni un nombre, TypeError ; ligne qui n'a pas
  * autant de cellules que l'en-tête, cellule qui contient « ; » ou un retour à la
  * ligne, nombre qui n'est pas fini, RangeError ; messages qui commencent par
  * « Harness : ».
@@ -864,12 +918,20 @@ export interface BilanTour {
   /** Le temps passé dans chaque brique pendant ce tour, en millisecondes. */
   dureesMs: ParBrique;
   /**
-   * Une somme de contrôle par brique, un entier : elle lit chaque résultat (le
-   * moteur ne peut pas sauter le calcul) et se compare d'un lancement à l'autre.
-   * Elle ne dépend que de ce que toutes les approches exactes rendent à
-   * l'identique : les identifiants proposés dans l'ordre, les identifiants
-   * déclenchés dans l'ordre, le coût du chemin (pas ses cases, -1 si
-   * inatteignable), la valeur totale du choix (pas ses indices).
+   * Une somme de contrôle par brique, un entier de 0 à 2^32 - 1 : elle lit
+   * chaque résultat (le moteur ne peut pas sauter le calcul) et se compare d'un
+   * lancement à l'autre.
+   *
+   * La formule : on part de 0 et, pour chaque valeur entière x lue dans l'ordre,
+   * somme = (Math.imul(somme, 31) + x) >>> 0. Multiplier par 31 avant d'ajouter
+   * rend la somme sensible à l'ordre ; >>> 0 la garde sur 32 bits, exacte.
+   * Les valeurs lues ne dépendent que de ce que toutes les approches exactes
+   * rendent à l'identique :
+   * - recherches : l'identifiant de chaque proposition, dans l'ordre rendu ;
+   * - minuteries : chaque identifiant déclenché, dans l'ordre rendu ;
+   * - chemins : le coût de chaque chemin (pas ses cases), -1 si inatteignable ;
+   * - transferts : la valeur totale de chaque choix (pas ses indices).
+   * Un tour sans travail pour une brique garde 0.
    */
   controles: ParBrique;
 }
@@ -888,6 +950,13 @@ export interface BilanTour {
  * 4. transferts : choisirObjets(coffre désigné, villeArrivee, capacite) pour
  *    chaque demande du tour t.
  *
+ * Erreurs, messages qui commencent par « Boucle des tours : » :
+ * - options mal formées : TypeError ou RangeError, avant d'appeler aucune brique ;
+ * - demande de transfert vers un coffre inconnu : erreur dès la préparation,
+ *   avant le tour 0 ;
+ * - une brique qui lève une erreur : erreur enveloppée qui dit le tour et la
+ *   brique, l'erreur d'origine dans `cause`.
+ *
  * @returns un bilan par tour, du tour 0 au dernier
  */
 export type RejouerTours = (
@@ -898,8 +967,8 @@ export type RejouerTours = (
 
 /**
  * Lit les fichiers FICHIERS d'un dossier data/<échelle>/ et vérifie leur forme.
- * Erreurs : fichier absent ou JSON illisible, Error dont le message nomme le
- * fichier ; contenu mal formé, TypeError ou RangeError qui nomme le fichier et
- * l'élément fautif. Messages qui commencent par « Données : ».
+ * Erreurs, messages qui commencent par « Données : » et nomment le fichier :
+ * fichier absent ou JSON illisible, Error ; contenu mal formé, TypeError ou
+ * RangeError selon la règle commune, avec l'indice de l'élément fautif.
  */
 export type ChargerDonnees = (dossier: string) => DonneesJeu;
