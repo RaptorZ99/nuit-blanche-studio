@@ -13,7 +13,26 @@ npm run tout -- petite
 
 Elle génère les données de l'échelle avec la graine 2026, lance les tests des instances de référence, mesure les quatre briques puis le tour complet, et écrit les CSV dans `bench/resultats/`. La petite échelle tourne en moins de dix minutes. Pour les autres : `npm run tout -- moyenne` et `npm run tout -- grande`.
 
-Cette commande s'écrit au fil des sprints (voir `BACKLOG.md`) ; cette section dira quand elle est complète.
+**Ce qui marche ce soir (2 décembre 2026).** La petite échelle, avec l'approche A de chaque brique (Levenshtein en force brute, tas binaire, Dijkstra avec tas, glouton par ratio), de la génération aux CSV : la commande génère `data/petite/`, lance `npm test`, rejoue les 400 tours une fois pour chauffer puis cinq fois en les chronométrant, et affiche pour chaque brique et pour les quatre ensemble (budget 35 ms) la médiane, le 95e centile, le maximum, le nombre de tours au-dessus du budget et le verdict. Elle doit être lancée par `npm run tout` (Node avec `--expose-gc`), sinon elle refuse de mesurer. Un fichier de données absent ou mal formé l'arrête avec un message qui nomme le fichier.
+
+**Ce qui ne marche pas encore.** `npm run tout -- moyenne` et `npm run tout -- grande` : leurs volumes sont prévus au sprint 2, la commande les refuse. Les autres approches de chaque brique viennent aux sprints suivants. Ce lancement n'est donc pas encore la réponse au client.
+
+**Les CSV** s'écrivent dans `bench/resultats/`, nommés par la date et l'échelle : `<date>-petite-tours.csv` (la durée de chaque brique et le total, tour par tour) et `<date>-petite-briques.csv` (une ligne par brique et une pour le tour complet). Une mesure officielle se fait sur secteur, sans application lourde ouverte ; les temps mesurés en CI ne servent à aucune décision.
+
+**Les autres commandes.**
+
+- `npm run generer -- 2026 petite` : génère seulement les données, dans `data/petite/` ;
+- `npm run bench` : le harness seul, sur une fonction vide ;
+- `npm test` : les tests de `tests/`, avec la couverture ;
+- `npm run verifier` : le lint, les types et les tests, comme la CI.
+
+**Vérifier les empreintes.** Même graine, mêmes fichiers, sur n'importe quel poste : après la génération, à la racine du dépôt,
+
+```
+shasum -a 256 --check bench/empreintes/petite-2026.sha256
+```
+
+doit répondre `OK` pour chacun des huit fichiers (sous Linux : `sha256sum --check`, ce que fait la CI).
 
 ## Vérifier le dépôt
 
