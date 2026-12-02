@@ -6,7 +6,7 @@
 // lever les mêmes erreurs, celles de ChoisirObjets dans src/contrat.ts. On les
 // écrit une seule fois ici, et chaque approche l'appelle avant de calculer.
 
-import { CAPACITE_MAX, type Coffre, type Objet } from "../contrat.ts";
+import { CAPACITE_MAX, type Coffre, POIDS_MAX_OBJET, VALEUR_MAX_OBJET } from "../contrat.ts";
 
 /**
  * Vérifie les trois arguments de la brique 4 et lève l'erreur du contrat à la
@@ -29,8 +29,11 @@ import { CAPACITE_MAX, type Coffre, type Objet } from "../contrat.ts";
  *    la ville dans des `valeurs` qui n'existent pas ;
  * 5. chaque objet a une valeur propre pour la ville d'arrivée (RangeError
  *    « ville inconnue ») ; un coffre vide n'a aucun objet pour le dire ;
- * 6. chaque objet a un poids entier d'au moins 1 et une valeur entière d'au
- *    moins 0 (TypeError si ce n'est pas un nombre, RangeError sinon).
+ * 6. chaque objet a un poids entier de 1 à POIDS_MAX_OBJET et une valeur
+ *    entière de 0 à VALEUR_MAX_OBJET dans la ville d'arrivée, la seule lue
+ *    (TypeError si ce n'est pas un nombre, RangeError sinon). Ces plafonds
+ *    garantissent que les produits en croix du glouton (au plus 10^12) et les
+ *    sommes restent des entiers exacts, sous 2^53.
  * Les étapes 4, 5 et 6 parcourent chacune tout le coffre : ainsi une ville
  * inconnue sur l'objet 3 passe avant un poids faux sur l'objet 0, comme
  * l'ordre du contrat le demande.
@@ -73,30 +76,30 @@ export function validerDemande(coffre: Coffre, villeArrivee: string, capacite: n
   // 5. La ville : chaque objet doit avoir sa propre valeur pour elle.
   // Object.hasOwn et pas `in` : « toString » existe sur tout objet par héritage.
   for (let i = 0; i < objets.length; i++) {
-    if (!Object.hasOwn((objets[i] as Objet).valeurs, villeArrivee)) {
+    if (!Object.hasOwn(objets[i].valeurs, villeArrivee)) {
       throw new RangeError(`Brique 4 : ville inconnue « ${villeArrivee} »`);
     }
   }
 
-  // 6. Le poids et la valeur de chaque objet.
+  // 6. Le poids et la valeur de chaque objet, plafonds compris.
   for (let i = 0; i < objets.length; i++) {
-    const objet = objets[i] as Objet;
+    const objet = objets[i];
     const poids = objet.poids;
     const valeur = objet.valeurs[villeArrivee];
     if (typeof poids !== "number") {
       throw new TypeError(`Brique 4 : l'objet d'indice ${i} a un poids qui n'est pas un nombre`);
     }
-    if (!Number.isSafeInteger(poids) || poids < 1) {
+    if (!Number.isSafeInteger(poids) || poids < 1 || poids > POIDS_MAX_OBJET) {
       throw new RangeError(
-        `Brique 4 : l'objet d'indice ${i} doit peser un nombre entier d'hectogrammes, au moins 1`,
+        `Brique 4 : l'objet d'indice ${i} doit peser un entier de 1 à ${POIDS_MAX_OBJET} hg`,
       );
     }
     if (typeof valeur !== "number") {
       throw new TypeError(`Brique 4 : l'objet d'indice ${i} a une valeur qui n'est pas un nombre`);
     }
-    if (!Number.isSafeInteger(valeur) || valeur < 0) {
+    if (!Number.isSafeInteger(valeur) || valeur < 0 || valeur > VALEUR_MAX_OBJET) {
       throw new RangeError(
-        `Brique 4 : l'objet d'indice ${i} doit valoir un nombre entier de pièces d'or, au moins 0`,
+        `Brique 4 : l'objet d'indice ${i} doit valoir un entier de 0 à ${VALEUR_MAX_OBJET} pièces d'or`,
       );
     }
   }

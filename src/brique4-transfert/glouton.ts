@@ -33,8 +33,10 @@ interface Candidat {
  * d'autres ratios égaux, divisés en nombres à virgule, peuvent différer d'un
  * arrondi et casser l'égalité. On compare donc les produits en croix, qui
  * restent des entiers : va / pa > vb / pb revient à va × pb > vb × pa, puisque
- * les poids sont positifs. Limite : ces produits sont exacts tant qu'ils ne
- * dépassent pas 2^53 (environ 9 × 10^15), très loin des valeurs du jeu.
+ * les poids sont positifs. Les plafonds du contrat (POIDS_MAX_OBJET et
+ * VALEUR_MAX_OBJET, 10^6 chacun) garantissent que ces produits (au plus 10^12)
+ * et les sommes restent des entiers exacts, sous 2^53 ; validerDemande les a
+ * vérifiés avant tout calcul.
  *
  * @param a le premier candidat
  * @param b le second candidat
@@ -65,11 +67,11 @@ function comparerParRatio(a: Candidat, b: Candidat): number {
 function rangerParRatio(objets: Objet[], villeArrivee: string): Candidat[] {
   const candidats: Candidat[] = [];
   for (let i = 0; i < objets.length; i++) {
-    const objet = objets[i] as Objet;
+    const objet = objets[i];
     candidats.push({
       indice: i,
       poids: objet.poids,
-      valeur: objet.valeurs[villeArrivee] as number,
+      valeur: objet.valeurs[villeArrivee],
     });
   }
   candidats.sort(comparerParRatio);
