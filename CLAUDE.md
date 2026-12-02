@@ -47,6 +47,7 @@ Ces commandes se créent au fil des tickets. Quand une commande change, on met l
 - Un ADR par brique dans `adr/`, sur le modèle du carnet d'ADR, avec en plus la prédiction de la fiche confrontée à la mesure.
 - Du code simple : le responsable doit pouvoir le modifier en direct devant le jury.
 - Aucune donnée réelle, aucun secret. Un paquet npm se vérifie avant d'être installé.
+- Un contrôle se prouve avant de servir. Avant de s'appuyer sur un seuil, un test ou une formule, on le fait échouer exprès sur un exemple jetable : une fonction jamais appelée pour la couverture, un zéro en tête pour une somme de contrôle, un fichier cassé pour un chargement. Un contrôle qu'on n'a jamais vu échouer ne protège de rien.
 
 ## Les pièges déjà repérés
 
