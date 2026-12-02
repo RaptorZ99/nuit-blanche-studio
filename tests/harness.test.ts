@@ -15,7 +15,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { centile95, ecrireCsv, mediane, mesurer } from "../bench/harness.ts";
+import { centile95, ecrireCsv, mediane, mesurer, mesurerFonctionVide } from "../bench/harness.ts";
+import type { CelluleCsv } from "../src/contrat.ts";
 
 /** Toutes les erreurs du harness commencent par le nom de la pièce. */
 const DEBUT_MESSAGE = /^Harness : /;
@@ -249,6 +250,38 @@ describe("mesurer", () => {
     });
   });
 
+  test("une fonction qui rend autre chose qu'un nombre : TypeError", () => {
+    // Le contrat type la fonction () => number ; undefined (une fonction qui
+    // oublie son return) ou un texte ne sont pas une somme de contrôle.
+    for (const rendu of [undefined, "5", null]) {
+      const fonction = (() => rendu) as unknown as () => number;
+      assert.throws(() => mesurer("pas-un-nombre", fonction, { echauffement: 0, repetitions: 2 }), {
+        name: "TypeError",
+        message: DEBUT_MESSAGE,
+      });
+    }
+  });
+
+  test("une fonction qui rend NaN : l'erreur parle de NaN, pas d'une somme qui change", () => {
+    // NaN !== NaN : une comparaison naïve dirait « ne rend pas la même somme »
+    // alors que la fonction rend toujours la même chose, une somme invalide.
+    // Avec une seule répétition, il n'y a même rien à comparer : NaN doit quand
+    // même être refusé.
+    for (const options of [
+      { echauffement: 0, repetitions: 3 },
+      { echauffement: 0, repetitions: 1 },
+    ]) {
+      assert.throws(
+        () => mesurer("nan", () => Number.NaN, options),
+        (erreur: unknown) =>
+          erreur instanceof Error &&
+          DEBUT_MESSAGE.test(erreur.message) &&
+          erreur.message.includes("NaN") &&
+          !erreur.message.includes("ne rend pas la même somme"),
+      );
+    }
+  });
+
   test("marche sans --expose-gc", () => {
     // Les tests tournent sans ce drapeau : global.gc n'existe pas. Le harness doit
     // le dire, mais mesurer quand même.
@@ -462,5 +495,105 @@ describe("ecrireCsv", () => {
         message: DEBUT_MESSAGE,
       });
     }
+  });
+
+  test("un en-tête vide est refusé, RangeError", () => {
+    // Zéro colonne : le fichier n'aurait qu'une ligne vide, ce n'est pas un CSV.
+    assert.throws(() => ecrireCsv(racine, "sans-colonne.csv", [], []), {
+      name: "RangeError",
+      message: DEBUT_MESSAGE,
+    });
+  });
+
+  test("les vérifications suivent l'ordre des paramètres : la première faute gagne", () => {
+    // Règle du contrat : « les arguments se vérifient dans l'ordre des
+    // paramètres : la première faute trouvée donne l'erreur ». Chaque cas a deux
+    // fautes ; l'erreur attendue est celle du paramètre qui vient en premier.
+    const appeler = ecrireCsv as (
+      dossier: unknown,
+      nomFichier: unknown,
+      entete: unknown,
+      lignes: unknown,
+    ) => string;
+    const cas: [unknown[], string, string][] = [
+      // dossier (pas une chaîne) avant nom (dangereux) : TypeError du dossier
+      [[42, "../x.csv", ["a"], [[1]]], "TypeError", "dossier puis nom"],
+      // nom (dangereux) avant en-tête (pas un tableau) : RangeError du nom
+      [[racine, "../x.csv", "a", [[1]]], "RangeError", "nom puis en-tête"],
+      // en-tête (vide) avant lignes (pas un tableau) : RangeError de l'en-tête
+      [[racine, "a.csv", [], "1"], "RangeError", "en-tête vide puis lignes"],
+      // en-tête (colonne avec « ; ») avant lignes (pas un tableau) : RangeError
+      [[racine, "a.csv", ["a;b"], "1"], "RangeError", "colonne avec ; puis lignes"],
+    ];
+    for (const [[dossier, nom, entete, lignes], erreur, quoi] of cas) {
+      assert.throws(
+        () => appeler(dossier, nom, entete, lignes),
+        { name: erreur, message: DEBUT_MESSAGE },
+        quoi,
+      );
+    }
+  });
+
+  test("« a..b.csv » est refusé : pas de « .. » dans le nom, RangeError", () => {
+    // La regex du contrat laisse passer « a..b.csv », mais son texte dit « pas de .. ».
+    assert.throws(() => ecrireCsv(racine, "a..b.csv", ["a"], [[1]]), {
+      name: "RangeError",
+      message: DEBUT_MESSAGE,
+    });
+    assert.equal(existsSync(join(racine, "a..b.csv")), false);
+  });
+
+  test("une case vide (tableau à trou ou undefined) est refusée, rien n'est écrit", () => {
+    // Sans ce refus, [1, <trou>, 3] s'écrirait « 1;;3 » : une mesure perdue en
+    // silence. Une case vide n'est ni un texte ni un nombre (TypeError) ; on
+    // accepte aussi RangeError, le contrat ne tranche pas entre les deux.
+    const aTrou: CelluleCsv[] = new Array(3);
+    aTrou[0] = 1;
+    aTrou[2] = 3;
+    const avecUndefined = [1, undefined, 3] as unknown as CelluleCsv[];
+    for (const [ligne, nom] of [
+      [aTrou, "trou.csv"],
+      [avecUndefined, "undefined.csv"],
+    ] as const) {
+      assert.throws(
+        () => ecrireCsv(racine, nom, ["a", "b", "c"], [ligne]),
+        (erreur: unknown) =>
+          (erreur instanceof TypeError || erreur instanceof RangeError) &&
+          DEBUT_MESSAGE.test(erreur.message),
+      );
+      assert.equal(existsSync(join(racine, nom)), false);
+    }
+  });
+});
+
+// =============================================================================
+// La mesure d'une fonction vide (le « fini quand » du ticket)
+// =============================================================================
+
+describe("mesurerFonctionVide", () => {
+  let racine = "";
+
+  before(() => {
+    racine = mkdtempSync(join(tmpdir(), "nbs-fonction-vide-"));
+  });
+
+  after(() => {
+    rmSync(racine, { recursive: true, force: true });
+  });
+
+  test("écrit un CSV horodaté par la date reçue, avec l'en-tête et une ligne", () => {
+    // Date fixe : 2026-12-02T15:04:05.123Z -> « 2026-12-02T15-04-05 » (ni « : »
+    // ni « . », interdits par le nom de fichier du contrat).
+    const chemin = mesurerFonctionVide(racine, new Date("2026-12-02T15:04:05.123Z"));
+    assert.equal(resolve(chemin), resolve(racine, "2026-12-02T15-04-05_fonction-vide.csv"));
+
+    const lignes = readFileSync(chemin, "utf8").split("\n");
+    // En-tête, une ligne de mesure, puis la chaîne vide laissée par le « \n » final.
+    assert.equal(lignes.length, 3);
+    assert.equal(lignes[0], "nom;repetitions;mediane_ms;p95_ms;controle");
+    // 400 répétitions (les 400 tours), une durée entière ou à trois décimales,
+    // et la somme de contrôle 0 de la fonction vide.
+    assert.match(lignes[1] ?? "", /^fonction-vide;400;\d+(\.\d{3})?;\d+(\.\d{3})?;0$/);
+    assert.equal(lignes[2], "");
   });
 });
