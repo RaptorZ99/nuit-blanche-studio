@@ -2,7 +2,7 @@
 
 Un ticket est une tâche qu'une personne finit en une séance au plus. Il est fini quand son test passe, que son responsable l'explique sans l'IA et que le journal IA est à jour. Chaque sprint se replanifie au début de sa séance.
 
-Une pull request fusionnée n'est pas un ticket fini (`CONTRIBUTING.md`, « Fusion ») : le ticket ne se coche que lorsque son responsable sait expliquer chaque fonction sans l'IA et que l'approbateur (le A du RACI) l'a relu. Le 2 décembre au soir, aucun ticket n'a encore été expliqué : aucun n'est coché. Chaque ticket porte son issue, sa pull request, son approbateur et son état réel.
+Une pull request fusionnée n'est pas un ticket fini (`CONTRIBUTING.md`, « Fusion ») : le ticket ne se coche que lorsque son responsable sait expliquer chaque fonction sans l'IA et que l'approbateur (le A du RACI) l'a relu. Le 2 décembre au soir, aucun ticket n'a encore été expliqué : aucun n'est coché. Chaque ticket du sprint 1 porte son issue, sa pull request, son approbateur et son état réel.
 
 ## Ce qui reste à faire par des humains
 
@@ -29,9 +29,9 @@ Objectif : le dépôt prêt, les quatre instances de référence montrées en s�
 - [ ] Le générateur, échelle petite : carte et demandes de chemin (3, Alexandre). Issue #8, PR #21, A : Maxime. Fusionné, à expliquer.
 - [ ] L'instance de référence de la brique 4 et son test (4, Maxime). Issue #6, PR #15, A : Louis. Fusionné, à expliquer ; instance à vérifier à deux.
 - [ ] Le générateur, échelle petite : coffres de banque et demandes de transfert (4, Maxime). Issue #9, PR #20, A : Louis. Fusionné, à expliquer.
-- [ ] La clôture de la séance : backlog, journal IA, exports des conversations (toutes, Louis). Issue #12, A : Maxime. Fusionné en dernier, à expliquer.
-- [ ] Revue finale, brique 1 : `distanceLevenshtein`, exportée, rend `undefined` sans erreur quand son second mot dépasse 32 caractères ; un champ de compte est lu deux fois (Louis). Issue #24, PR #32. Corrigée aujourd'hui (PR #32), à expliquer.
-- [ ] Revue finale, README : « objets de 0,1 à 35 kg » alors que l'enclume du cas limite pèse 60 kg (Maxime). Issue #25. Corrigée aujourd'hui (PR #23), à expliquer.
+- [ ] La clôture de la séance : backlog, journal IA, exports des conversations (toutes, Louis). Issue #12, PR #33, A : Maxime. Fusionnée en dernier, à expliquer.
+- [ ] Revue finale, brique 1 : `distanceLevenshtein`, exportée, rend `undefined` sans erreur quand son second mot dépasse 32 caractères ; un champ de compte est lu deux fois (Louis). Issue #24, PR #32, A : Alexandre. Corrigée aujourd'hui (PR #32), à expliquer.
+- [ ] Revue finale, README : « objets de 0,1 à 35 kg » alors que l'enclume du cas limite pèse 60 kg (Maxime). Issue #25, A : Louis. Corrigée aujourd'hui (PR #23), à expliquer.
 
 ## Sprint 2 - le POC de bout en bout, décembre et janvier
 
@@ -42,7 +42,7 @@ Le générateur aux trois échelles, mêmes empreintes à chaque lancement. Aujo
 - [ ] Le générateur aux trois échelles : l'entrée `bench/generer.ts`, comptes, recherches, minuteries (Louis)
 - [ ] Le générateur aux trois échelles : carte et demandes de chemin (Alexandre)
 - [ ] Le générateur aux trois échelles : coffres et demandes de transfert (Maxime)
-- [ ] L'approche A de chaque brique, qui passe son instance de référence (chaque responsable pour sa brique). Avancée le 2 décembre avec les issues #3 à #6 (PR #18, #14, #19, #15) : fusionné, à expliquer.
+- [ ] L'approche A de chaque brique, qui passe son instance de référence. Fait le 2 décembre par les issues #3 à #6 du sprint 1 (fusionné, à expliquer) : rien d'autre à faire ici.
 - [ ] La boucle des tours dans `src/serveur/` : rejoue les 400 tours et chronomètre chaque tour, brique par brique. (Maxime). Issue #11, PR #23, A : Alexandre. Fusionné, à expliquer (issue #11, PR #23), pour la petite échelle seulement.
 - [ ] La commande unique `npm run tout -- petite`, de la génération aux CSV (Maxime). Issue #11, PR #23, A : Alexandre. Fusionné, à expliquer (issue #11, PR #23), pour la petite échelle seulement.
 - [ ] Les mesures officielles de la petite échelle, sur secteur, sans application lourde ouverte (Maxime, qui porte la commande unique).
@@ -59,7 +59,7 @@ Suites relevées par les relecteurs et la revue finale du 2 décembre :
 - [ ] Harness, les erreurs : préfixe « Harness : » sur les erreurs du système de fichiers ; refuser un guillemet dans une cellule. (Alexandre)
 - [ ] Harness et contrat : une signature asynchrone pour pg_trgm (PGlite est asynchrone, la brique 1 est synchrone) et un `mesurerAsynchrone` dans le harness, avant l'approche C de la brique 1. (Louis)
 - [ ] Contrat, sommes de contrôle : la somme des recherches ne voit pas la frontière entre deux recherches (`[3, 4]` puis `[5]` égale `[3]` puis `[4, 5]`) ; lire le nombre de propositions avant leurs identifiants. Avec le multiplicateur 31, `[0, 31]` et `[1, 0]` donnent la même somme. (Louis)
-- [ ] Contrat, constantes : `CAPACITE_MAX` tirée de `CAPACITE_MONTURE.boeuf`, `VOLUMES` et `BUDGET_MS` gelés ; dire dans le contrat que la limite de 32 caractères se compte avant la mise en minuscules (« İ » devient deux unités). (Louis)
+- [ ] Contrat, constantes : `CAPACITE_MAX` tirée de `CAPACITE_MONTURE.boeuf` (aujourd'hui `15_500` écrit en dur), `VOLUMES` et `BUDGET_MS` gelés (`Object.freeze`). (Louis)
 - [ ] Socle, écriture des données : `ecrireDonnees` laisse un fichier en trop d'une ancienne génération ; `versJson` écrit `null` pour un `NaN` sans rien dire ; tout le texte JSON est construit en mémoire, à revoir pour la grande échelle. (Louis)
 - [ ] Socle, divers : écrire dans `alea.ts` l'écart d'au moins 786,8 millions de tirages entre deux flux ; trancher les scripts d'installation non approuvés signalés par `npm ci` (esbuild, fsevents). (Louis)
 - [ ] Couverture (issue #26) : le seuil est global, un fichier sans test peut passer ; une fonction jamais appelée compte 100 % de branches. Un seuil par fichier, ou un contrôle équivalent. (Louis)
